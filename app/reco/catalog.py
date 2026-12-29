@@ -1,0 +1,31 @@
+"""Deterministic synthetic seed catalog loader."""
+
+import json
+from pathlib import Path
+
+from .models import Item
+
+_DATA = Path(__file__).resolve().parent.parent / "data" / "catalog.json"
+
+
+def seed_items():
+    rows = json.loads(_DATA.read_text(encoding="utf-8"))
+    items = []
+    for row in rows:
+        items.append(
+            Item(
+                id=row["id"],
+                title=row["title"],
+                description=row["description"],
+                tags=tuple(row["tags"]),
+                category=row["category"],
+                brand=row["brand"],
+                price_cents=int(row["price_cents"]),
+                popularity=float(row["popularity"]),
+                quality=float(row["quality"]),
+                freshness_days=int(row["freshness_days"]),
+                in_stock=bool(row["in_stock"]),
+                locale=row["locale"],
+            )
+        )
+    return items

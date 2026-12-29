@@ -1,0 +1,344 @@
+[
+  {
+    "id": "item-001",
+    "title": "Waterproof Trail Jacket",
+    "description": "Rain shell for hiking and storm days on exposed ridges",
+    "tags": [
+      "waterproof",
+      "trail",
+      "rain",
+      "hiking"
+    ],
+    "category": "outdoor",
+    "brand": "northpeak",
+    "price_cents": 12900,
+    "popularity": 88,
+    "quality": 0.92,
+    "freshness_days": 12,
+    "in_stock": true,
+    "locale": "global"
+  },
+  {
+    "id": "item-002",
+    "title": "Trail Running Shoes",
+    "description": "Light grip shoes for muddy paths and daily runs",
+    "tags": [
+      "trail",
+      "running",
+      "shoes",
+      "grip"
+    ],
+    "category": "outdoor",
+    "brand": "stridex",
+    "price_cents": 9900,
+    "popularity": 91,
+    "quality": 0.9,
+    "freshness_days": 20,
+    "in_stock": true,
+    "locale": "global"
+  },
+  {
+    "id": "item-003",
+    "title": "Wireless Earbuds",
+    "description": "Compact audio buds with a pocket charging case",
+    "tags": [
+      "audio",
+      "earbuds",
+      "wireless",
+      "music"
+    ],
+    "category": "audio",
+    "brand": "soundlab",
+    "price_cents": 7900,
+    "popularity": 95,
+    "quality": 0.88,
+    "freshness_days": 8,
+    "in_stock": true,
+    "locale": "global"
+  },
+  {
+    "id": "item-004",
+    "title": "Studio Headphones",
+    "description": "Over ear headphones tuned for long listening sessions",
+    "tags": [
+      "audio",
+      "headphones",
+      "music",
+      "studio"
+    ],
+    "category": "audio",
+    "brand": "soundlab",
+    "price_cents": 14900,
+    "popularity": 84,
+    "quality": 0.94,
+    "freshness_days": 40,
+    "in_stock": true,
+    "locale": "en-US"
+  },
+  {
+    "id": "item-005",
+    "title": "Insulated Steel Bottle",
+    "description": "Keeps water cold through a full day outside",
+    "tags": [
+      "water",
+      "bottle",
+      "insulated",
+      "hiking"
+    ],
+    "category": "outdoor",
+    "brand": "northpeak",
+    "price_cents": 2900,
+    "popularity": 76,
+    "quality": 0.85,
+    "freshness_days": 60,
+    "in_stock": true,
+    "locale": "global"
+  },
+  {
+    "id": "item-006",
+    "title": "Ceramic Pour Over Set",
+    "description": "Slow coffee brewer for a calm kitchen counter",
+    "tags": [
+      "coffee",
+      "kitchen",
+      "ceramic",
+      "brew"
+    ],
+    "category": "kitchen",
+    "brand": "kilnhouse",
+    "price_cents": 5400,
+    "popularity": 68,
+    "quality": 0.9,
+    "freshness_days": 25,
+    "in_stock": true,
+    "locale": "global"
+  },
+  {
+    "id": "item-007",
+    "title": "Cast Iron Skillet",
+    "description": "Heavy pan that holds heat for searing and baking",
+    "tags": [
+      "kitchen",
+      "cooking",
+      "iron",
+      "pan"
+    ],
+    "category": "kitchen",
+    "brand": "kilnhouse",
+    "price_cents": 6900,
+    "popularity": 73,
+    "quality": 0.93,
+    "freshness_days": 90,
+    "in_stock": true,
+    "locale": "en-US"
+  },
+  {
+    "id": "item-008",
+    "title": "Ergonomic Desk Chair",
+    "description": "Adjustable chair for long workspace days",
+    "tags": [
+      "desk",
+      "office",
+      "chair",
+      "ergonomic"
+    ],
+    "category": "desk",
+    "brand": "formdesk",
+    "price_cents": 24900,
+    "popularity": 81,
+    "quality": 0.89,
+    "freshness_days": 15,
+    "in_stock": true,
+    "locale": "global"
+  },
+  {
+    "id": "item-009",
+    "title": "Monitor Light Bar",
+    "description": "Screen mounted lamp that cuts desk glare at night",
+    "tags": [
+      "desk",
+      "light",
+      "office",
+      "night"
+    ],
+    "category": "desk",
+    "brand": "formdesk",
+    "price_cents": 5900,
+    "popularity": 70,
+    "quality": 0.84,
+    "freshness_days": 10,
+    "in_stock": true,
+    "locale": "global"
+  },
+  {
+    "id": "item-010",
+    "title": "Mechanical Keyboard",
+    "description": "Tactile keys in a compact aluminium frame",
+    "tags": [
+      "desk",
+      "keyboard",
+      "office",
+      "typing"
+    ],
+    "category": "desk",
+    "brand": "keyforge",
+    "price_cents": 11900,
+    "popularity": 86,
+    "quality": 0.91,
+    "freshness_days": 18,
+    "in_stock": true,
+    "locale": "en-GB"
+  },
+  {
+    "id": "item-011",
+    "title": "Recovery Foam Roller",
+    "description": "Firm roller for sore legs after training",
+    "tags": [
+      "fitness",
+      "recovery",
+      "training",
+      "legs"
+    ],
+    "category": "fitness",
+    "brand": "stridex",
+    "price_cents": 3400,
+    "popularity": 64,
+    "quality": 0.82,
+    "freshness_days": 33,
+    "in_stock": true,
+    "locale": "global"
+  },
+  {
+    "id": "item-012",
+    "title": "Adjustable Dumbbell",
+    "description": "One handle with plates for home strength work",
+    "tags": [
+      "fitness",
+      "strength",
+      "training",
+      "home"
+    ],
+    "category": "fitness",
+    "brand": "ironworks",
+    "price_cents": 15900,
+    "popularity": 79,
+    "quality": 0.87,
+    "freshness_days": 22,
+    "in_stock": false,
+    "locale": "global"
+  },
+  {
+    "id": "item-013",
+    "title": "Sleep Mask",
+    "description": "Soft contoured mask that blocks morning light",
+    "tags": [
+      "sleep",
+      "rest",
+      "night",
+      "travel"
+    ],
+    "category": "wellness",
+    "brand": "quietco",
+    "price_cents": 1900,
+    "popularity": 72,
+    "quality": 0.86,
+    "freshness_days": 6,
+    "in_stock": true,
+    "locale": "global"
+  },
+  {
+    "id": "item-014",
+    "title": "Weighted Blanket",
+    "description": "Even pressure blanket for deeper rest",
+    "tags": [
+      "sleep",
+      "blanket",
+      "rest",
+      "home"
+    ],
+    "category": "wellness",
+    "brand": "quietco",
+    "price_cents": 8900,
+    "popularity": 77,
+    "quality": 0.88,
+    "freshness_days": 28,
+    "in_stock": true,
+    "locale": "en-US"
+  },
+  {
+    "id": "item-015",
+    "title": "Rain Poncho",
+    "description": "Packable poncho for sudden showers in the city",
+    "tags": [
+      "rain",
+      "waterproof",
+      "travel",
+      "city"
+    ],
+    "category": "outdoor",
+    "brand": "northpeak",
+    "price_cents": 3900,
+    "popularity": 61,
+    "quality": 0.8,
+    "freshness_days": 45,
+    "in_stock": true,
+    "locale": "global"
+  },
+  {
+    "id": "item-016",
+    "title": "Bluetooth Speaker",
+    "description": "Room filling speaker with a woven carry strap",
+    "tags": [
+      "audio",
+      "speaker",
+      "music",
+      "wireless"
+    ],
+    "category": "audio",
+    "brand": "soundlab",
+    "price_cents": 6900,
+    "popularity": 83,
+    "quality": 0.85,
+    "freshness_days": 14,
+    "in_stock": true,
+    "locale": "global"
+  },
+  {
+    "id": "item-017",
+    "title": "Herb Garden Kit",
+    "description": "Windowsill pots with basil and mint seeds",
+    "tags": [
+      "kitchen",
+      "garden",
+      "herbs",
+      "home"
+    ],
+    "category": "kitchen",
+    "brand": "kilnhouse",
+    "price_cents": 4400,
+    "popularity": 58,
+    "quality": 0.83,
+    "freshness_days": 9,
+    "in_stock": true,
+    "locale": "en-GB"
+  },
+  {
+    "id": "item-018",
+    "title": "Trail Backpack",
+    "description": "Ventilated pack with a rain cover for day hikes",
+    "tags": [
+      "trail",
+      "hiking",
+      "backpack",
+      "rain"
+    ],
+    "category": "outdoor",
+    "brand": "stridex",
+    "price_cents": 10900,
+    "popularity": 89,
+    "quality": 0.9,
+    "freshness_days": 16,
+    "in_stock": true,
+    "locale": "global"
+  }
+]
