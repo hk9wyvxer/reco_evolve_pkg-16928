@@ -1,0 +1,16 @@
+services:
+  solve:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    working_dir: /workspace
+    environment:
+      PYTHONPATH: /workspace
+      PYTHONDONTWRITEBYTECODE: "1"
+    command: ["python3", "-m", "app.reco.cli", "--query", "waterproof trail"]
+    read_only: true
+    tmpfs:
+      - /tmp
+    network_mode: none
+    cpus: 2
+    mem_limit: 4g

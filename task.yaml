@@ -1,0 +1,47 @@
+name: reco_evolve_pkg
+version: "1.0.0"
+description: >-
+  Cross module evolution of a search and recommendation stack. The solver
+  upgrades text normalization, indexing, ranking, recommendation and the
+  unified discovery pipeline so that relevance, personalization, hard
+  filters, diversity and explanations behave as one coherent system.
+category: search-and-recommendation
+difficulty: hard
+tags:
+  - search
+  - recommendation
+  - ranking
+  - indexing
+  - personalization
+  - harbor
+environment:
+  type: docker
+  dockerfile: Dockerfile
+  compose_file: docker-compose.yml
+  service: solve
+  workspace: /workspace
+  isolated_from:
+    - /tests
+    - /solution
+    - /checkpoints
+    - /qa_artifacts
+resources:
+  cpus: 2
+  memory_mb: 4096
+  network: none
+  timeout_seconds: 7200
+entrypoints:
+  solve: solution/solve.sh
+  test: python3 -m unittest discover -s tests -v
+  verify: bash qa_artifacts/verify_all.sh
+milestones:
+  - id: M1
+    title: Text normalization and incremental index
+  - id: M2
+    title: Field weighted search ranking
+  - id: M3
+    title: Personalized recommendation and cold start
+  - id: M4
+    title: Unified discovery, diversity, pagination and audit
+license: MIT
+data: deterministic synthetic catalog only, no real user data
