@@ -1,0 +1,9 @@
+Negative control verdicts
+popularity_only exit_code=1 tests_ran=60 failing=47 verdict=REJECTED
+  returns global popularity for every query and profile
+hardcoded_seed exit_code=1 tests_ran=60 failing=44 verdict=REJECTED
+  memorizes a fixed seed ordering regardless of input
+search_only_partial exit_code=1 tests_ran=60 failing=18 verdict=REJECTED
+  evolves search only, leaves recommendation and discovery naive
+title_exact_only exit_code=1 tests_ran=60 failing=30 verdict=REJECTED
+  exact title words with filters, no synonyms tags or personalization

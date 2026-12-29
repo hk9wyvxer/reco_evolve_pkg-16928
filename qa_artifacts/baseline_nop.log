@@ -1,0 +1,410 @@
+Baseline (nop) behavior suite
+exit_code=1 tests_ran=60 failures=33 errors=5 verdict=FAIL_AS_EXPECTED
+note: durations and temporary paths are normalized for reproducibility
+...E..E...F..F.FEF.F.FFFFFFFFFFFFFF.F.F.F.F..FFF.EE.FFFFF.FF
+======================================================================
+ERROR: test_personalization_is_not_a_fixed_list (test_anti_cheat.AntiCheatTests.test_personalization_is_not_a_fixed_list)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<tree>/tests/test_anti_cheat.py", line 69, in test_personalization_is_not_a_fixed_list
+    self.assertEqual(page_a.results[0].item_id, "a-item")
+                     ~~~~~~~~~~~~~~^^^
+IndexError: tuple index out of range
+
+======================================================================
+ERROR: test_scores_are_not_constant (test_anti_cheat.AntiCheatTests.test_scores_are_not_constant)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<tree>/tests/test_anti_cheat.py", line 41, in test_scores_are_not_constant
+    self.assertGreater(results[0].score, results[1].score)
+                                         ~~~~~~~^^^
+IndexError: list index out of range
+
+======================================================================
+ERROR: test_empty_query_is_recommendation_mode (test_pipeline.DiscoverTests.test_empty_query_is_recommendation_mode)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<tree>/tests/test_pipeline.py", line 36, in test_empty_query_is_recommendation_mode
+    self.assertEqual(page.results[0].item_id, "liked")
+                     ~~~~~~~~~~~~^^^
+IndexError: tuple index out of range
+
+======================================================================
+ERROR: test_synonym_query_finds_earbuds (test_search_ranking.RankingTests.test_synonym_query_finds_earbuds)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<tree>/tests/test_search_ranking.py", line 29, in test_synonym_query_finds_earbuds
+    self.assertEqual(ids(rank_search(index, "headphones"))[0], "buds")
+                     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^
+IndexError: list index out of range
+
+======================================================================
+ERROR: test_tag_beats_description_mention (test_search_ranking.RankingTests.test_tag_beats_description_mention)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<tree>/tests/test_search_ranking.py", line 45, in test_tag_beats_description_mention
+    self.assertEqual(ids(rank_search(index, "waterproof"))[0], "tagged")
+                     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^
+IndexError: list index out of range
+
+======================================================================
+FAIL: test_mutation_sequence_matches_fresh_index (test_index_evolution.IndexEvolutionTests.test_mutation_sequence_matches_fresh_index)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<tree>/tests/test_index_evolution.py", line 57, in test_mutation_sequence_matches_fresh_index
+    self.assertEqual(
+AssertionError: Lists differ: [] != ['two']
+
+Second list contains 1 additional elements.
+First extra element 0:
+'two'
+
+- []
++ ['two'] : waterproof
+
+======================================================================
+FAIL: test_update_replaces_vocabulary (test_index_evolution.IndexEvolutionTests.test_update_replaces_vocabulary)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<tree>/tests/test_index_evolution.py", line 33, in test_update_replaces_vocabulary
+    self.assertEqual(rank_search(index, "trail"), [])
+AssertionError: Lists differ: [Result(item_id='one', score=50.0, reasons=('matched:title:trail',))] != []
+
+First list contains 1 additional elements.
+First extra element 0:
+Result(item_id='one', score=50.0, reasons=('matched:title:trail',))
+
+- [Result(item_id='one', score=50.0, reasons=('matched:title:trail',))]
++ []
+
+======================================================================
+FAIL: test_diversity_in_discovery_top_four (test_pipeline.DiscoverTests.test_diversity_in_discovery_top_four)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<tree>/tests/test_pipeline.py", line 60, in test_diversity_in_discovery_top_four
+    self.assertLessEqual(outdoor, 3)
+AssertionError: 4 not less than or equal to 3
+
+======================================================================
+FAIL: test_filters_are_hard_in_discovery (test_pipeline.DiscoverTests.test_filters_are_hard_in_discovery)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<tree>/tests/test_pipeline.py", line 70, in test_filters_are_hard_in_discovery
+    self.assertEqual(ids(page.results), ["cheap"])
+AssertionError: Lists differ: ['pricey', 'gone', 'cheap'] != ['cheap']
+
+First differing element 0:
+'pricey'
+'cheap'
+
+First list contains 2 additional elements.
+First extra element 1:
+'gone'
+
+- ['pricey', 'gone', 'cheap']
++ ['cheap']
+
+======================================================================
+FAIL: test_pagination_is_stable_and_total_counts_candidates (test_pipeline.DiscoverTests.test_pagination_is_stable_and_total_counts_candidates)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<tree>/tests/test_pipeline.py", line 49, in test_pagination_is_stable_and_total_counts_candidates
+    self.assertEqual(stitched, ids(full.results)[:6])
+AssertionError: Lists differ: ['trail-0', 'trail-1', 'trail-0', 'trail-1', 'trail-0', 'trail-1'] != ['trail-0', 'trail-1', 'trail-2', 'trail-3', 'trail-4', 'trail-5']
+
+First differing element 2:
+'trail-0'
+'trail-2'
+
+- ['trail-0', 'trail-1', 'trail-0', 'trail-1', 'trail-0', 'trail-1']
+?                               ^          ^          ^          ^
+
++ ['trail-0', 'trail-1', 'trail-2', 'trail-3', 'trail-4', 'trail-5']
+?                               ^          ^          ^          ^
+
+
+======================================================================
+FAIL: test_stopword_query_is_recommendation_mode (test_pipeline.DiscoverTests.test_stopword_query_is_recommendation_mode)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<tree>/tests/test_pipeline.py", line 41, in test_stopword_query_is_recommendation_mode
+    self.assertEqual(len(page.results), 3)
+AssertionError: 0 != 3
+
+======================================================================
+FAIL: test_typo_suggestion (test_pipeline.DiscoverTests.test_typo_suggestion)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<tree>/tests/test_pipeline.py", line 75, in test_typo_suggestion
+    self.assertEqual(suggest_query(index, "waterprof jacket"), "waterproof jacket")
+AssertionError: None != 'waterproof jacket'
+
+======================================================================
+FAIL: test_validation (test_pipeline.DiscoverTests.test_validation)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<tree>/tests/test_pipeline.py", line 91, in test_validation
+    with self.assertRaises(ValueError):
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_brand_diversity_in_close_field (test_recommendation.RecommendationTests.test_brand_diversity_in_close_field)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<tree>/tests/test_recommendation.py", line 101, in test_brand_diversity_in_close_field
+    self.assertLessEqual(same, 2)
+AssertionError: 3 not less than or equal to 2
+
+======================================================================
+FAIL: test_category_diversity_in_close_field (test_recommendation.RecommendationTests.test_category_diversity_in_close_field)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<tree>/tests/test_recommendation.py", line 87, in test_category_diversity_in_close_field
+    self.assertLessEqual(outdoor, 2)
+AssertionError: 4 not less than or equal to 2
+
+======================================================================
+FAIL: test_cold_start_follows_popularity (test_recommendation.RecommendationTests.test_cold_start_follows_popularity)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<tree>/tests/test_recommendation.py", line 16, in test_cold_start_follows_popularity
+    self.assertIn("cold_start", found[0].reasons)
+AssertionError: 'cold_start' not found in ('popular',)
+
+======================================================================
+FAIL: test_disliked_tag_items_are_excluded (test_recommendation.RecommendationTests.test_disliked_tag_items_are_excluded)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<tree>/tests/test_recommendation.py", line 53, in test_disliked_tag_items_are_excluded
+    self.assertEqual(ids(recommend(index, profile=profile)), ["mesh"])
+AssertionError: Lists differ: ['leather', 'mesh'] != ['mesh']
+
+First differing element 0:
+'leather'
+'mesh'
+
+First list contains 1 additional elements.
+First extra element 1:
+'mesh'
+
+- ['leather', 'mesh']
++ ['mesh']
+
+======================================================================
+FAIL: test_filters_apply_to_recommendation (test_recommendation.RecommendationTests.test_filters_apply_to_recommendation)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<tree>/tests/test_recommendation.py", line 73, in test_filters_apply_to_recommendation
+    self.assertEqual(ids(recommend(index, filters=filters)), ["ok"])
+AssertionError: Lists differ: ['pricey', 'gone', 'local', 'ok'] != ['ok']
+
+First differing element 0:
+'pricey'
+'ok'
+
+First list contains 3 additional elements.
+First extra element 1:
+'gone'
+
+- ['pricey', 'gone', 'local', 'ok']
++ ['ok']
+
+======================================================================
+FAIL: test_history_items_are_excluded (test_recommendation.RecommendationTests.test_history_items_are_excluded)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<tree>/tests/test_recommendation.py", line 45, in test_history_items_are_excluded
+    self.assertNotIn("past", ids(recommend(index, profile=profile)))
+AssertionError: 'past' unexpectedly found in ['past', 'next']
+
+======================================================================
+FAIL: test_history_similarity_beats_popularity (test_recommendation.RecommendationTests.test_history_similarity_beats_popularity)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<tree>/tests/test_recommendation.py", line 36, in test_history_similarity_beats_popularity
+    self.assertEqual(found[0].item_id, "similar")
+AssertionError: 'popular' != 'similar'
+- popular
++ similar
+
+
+======================================================================
+FAIL: test_liked_tags_beat_popularity (test_recommendation.RecommendationTests.test_liked_tags_beat_popularity)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<tree>/tests/test_recommendation.py", line 24, in test_liked_tags_beat_popularity
+    self.assertEqual(ids(recommend(index, profile=profile))[0], "liked")
+AssertionError: 'popular' != 'liked'
+- popular
++ liked
+
+
+======================================================================
+FAIL: test_limit_validation_and_determinism (test_recommendation.RecommendationTests.test_limit_validation_and_determinism)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<tree>/tests/test_recommendation.py", line 116, in test_limit_validation_and_determinism
+    with self.assertRaises(ValueError):
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_profile_change_changes_order (test_recommendation.RecommendationTests.test_profile_change_changes_order)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<tree>/tests/test_recommendation.py", line 111, in test_profile_change_changes_order
+    self.assertEqual(trail_first, "trail-item")
+AssertionError: 'audio-item' != 'trail-item'
+- audio-item
++ trail-item
+
+
+======================================================================
+FAIL: test_seed_item_recommends_similar_and_excludes_itself (test_recommendation.RecommendationTests.test_seed_item_recommends_similar_and_excludes_itself)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<tree>/tests/test_recommendation.py", line 62, in test_seed_item_recommends_similar_and_excludes_itself
+    self.assertEqual(found[0].item_id, "kin")
+AssertionError: 'far' != 'kin'
+- far
++ kin
+
+
+======================================================================
+FAIL: test_disliked_tag_demotes_but_keeps_search_result (test_search_ranking.RankingTests.test_disliked_tag_demotes_but_keeps_search_result)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<tree>/tests/test_search_ranking.py", line 115, in test_disliked_tag_demotes_but_keeps_search_result
+    self.assertEqual(found, ["plain", "disliked"])
+AssertionError: Lists differ: ['disliked', 'plain'] != ['plain', 'disliked']
+
+First differing element 0:
+'disliked'
+'plain'
+
+- ['disliked', 'plain']
++ ['plain', 'disliked']
+
+======================================================================
+FAIL: test_freshness_breaks_relevance_tie (test_search_ranking.RankingTests.test_freshness_breaks_relevance_tie)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<tree>/tests/test_search_ranking.py", line 81, in test_freshness_breaks_relevance_tie
+    self.assertEqual(ids(rank_search(index, "trail shoes"))[0], "z-fresh")
+AssertionError: 'a-stale' != 'z-fresh'
+- a-stale
++ z-fresh
+
+
+======================================================================
+FAIL: test_limit_validation (test_search_ranking.RankingTests.test_limit_validation)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<tree>/tests/test_search_ranking.py", line 148, in test_limit_validation
+    with self.assertRaises(ValueError):
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_phrase_bonus_orders_exact_phrase_first (test_search_ranking.RankingTests.test_phrase_bonus_orders_exact_phrase_first)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<tree>/tests/test_search_ranking.py", line 52, in test_phrase_bonus_orders_exact_phrase_first
+    self.assertEqual(ids(rank_search(index, "trail running"))[0], "z-phrase")
+AssertionError: 'a-scrambled' != 'z-phrase'
+- a-scrambled
++ z-phrase
+
+
+======================================================================
+FAIL: test_prefix_match (test_search_ranking.RankingTests.test_prefix_match)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<tree>/tests/test_search_ranking.py", line 59, in test_prefix_match
+    self.assertEqual(ids(rank_search(index, "waterp")), ["jacket"])
+AssertionError: Lists differ: [] != ['jacket']
+
+Second list contains 1 additional elements.
+First extra element 0:
+'jacket'
+
+- []
++ ['jacket']
+
+======================================================================
+FAIL: test_quality_breaks_relevance_tie (test_search_ranking.RankingTests.test_quality_breaks_relevance_tie)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<tree>/tests/test_search_ranking.py", line 74, in test_quality_breaks_relevance_tie
+    self.assertEqual(ids(rank_search(index, "trail shoes"))[0], "z-high-q")
+AssertionError: 'a-low-q' != 'z-high-q'
+- a-low-q
++ z-high-q
+
+
+======================================================================
+FAIL: test_reasons_name_matched_fields (test_search_ranking.RankingTests.test_reasons_name_matched_fields)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<tree>/tests/test_search_ranking.py", line 124, in test_reasons_name_matched_fields
+    self.assertIn("matched:tag:rain", joined)
+AssertionError: 'matched:tag:rain' not found in 'matched:title:waterproof'
+
+======================================================================
+FAIL: test_category_filter (test_search_ranking.SearchFilterTests.test_category_filter)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<tree>/tests/test_search_ranking.py", line 183, in test_category_filter
+    self.assertNotIn("other-cat", found)
+AssertionError: 'other-cat' unexpectedly found in ['cheap', 'gone', 'local', 'other-cat', 'pricey']
+
+======================================================================
+FAIL: test_exclude_ids_filter (test_search_ranking.SearchFilterTests.test_exclude_ids_filter)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<tree>/tests/test_search_ranking.py", line 187, in test_exclude_ids_filter
+    self.assertNotIn("cheap", found)
+AssertionError: 'cheap' unexpectedly found in ['cheap', 'gone', 'local', 'other-cat', 'pricey']
+
+======================================================================
+FAIL: test_locale_filter_keeps_global_items (test_search_ranking.SearchFilterTests.test_locale_filter_keeps_global_items)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<tree>/tests/test_search_ranking.py", line 178, in test_locale_filter_keeps_global_items
+    self.assertNotIn("local", found)
+AssertionError: 'local' unexpectedly found in ['cheap', 'gone', 'local', 'other-cat', 'pricey']
+
+======================================================================
+FAIL: test_max_price_is_inclusive (test_search_ranking.SearchFilterTests.test_max_price_is_inclusive)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<tree>/tests/test_search_ranking.py", line 165, in test_max_price_is_inclusive
+    self.assertNotIn("pricey", found)
+AssertionError: 'pricey' unexpectedly found in ['cheap', 'gone', 'local', 'other-cat', 'pricey']
+
+======================================================================
+FAIL: test_out_of_stock_excluded_by_default (test_search_ranking.SearchFilterTests.test_out_of_stock_excluded_by_default)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<tree>/tests/test_search_ranking.py", line 169, in test_out_of_stock_excluded_by_default
+    self.assertNotIn("gone", found)
+AssertionError: 'gone' unexpectedly found in ['cheap', 'gone', 'local', 'other-cat', 'pricey']
+
+======================================================================
+FAIL: test_stopwords_punctuation_and_plurals (test_search_ranking.TokenizeTests.test_stopwords_punctuation_and_plurals)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<tree>/tests/test_search_ranking.py", line 13, in test_stopwords_punctuation_and_plurals
+    self.assertIn("headphone", terms)
+AssertionError: 'headphone' not found in ['the', 'waterproof', 'headphones', 'for', 'the', 'trails']
+
+======================================================================
+FAIL: test_verb_forms_normalize (test_search_ranking.TokenizeTests.test_verb_forms_normalize)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<tree>/tests/test_search_ranking.py", line 19, in test_verb_forms_normalize
+    self.assertIn("run", tokenize("running shoes"))
+AssertionError: 'run' not found in ['running', 'shoes']
+
+----------------------------------------------------------------------
+Ran 60 tests in <duration>
+
+FAILED (failures=33, errors=5)

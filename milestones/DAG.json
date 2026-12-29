@@ -1,0 +1,50 @@
+{
+  "nodes": [
+    {
+      "id": "M1",
+      "title": "Text normalization and incremental index",
+      "depends_on": []
+    },
+    {
+      "id": "M2",
+      "title": "Field weighted search ranking",
+      "depends_on": [
+        "M1"
+      ]
+    },
+    {
+      "id": "M3",
+      "title": "Personalized recommendation and cold start",
+      "depends_on": [
+        "M1"
+      ]
+    },
+    {
+      "id": "M4",
+      "title": "Unified discovery, diversity, pagination and audit",
+      "depends_on": [
+        "M2",
+        "M3"
+      ]
+    }
+  ],
+  "edges": [
+    [
+      "M1",
+      "M2"
+    ],
+    [
+      "M1",
+      "M3"
+    ],
+    [
+      "M2",
+      "M4"
+    ],
+    [
+      "M3",
+      "M4"
+    ]
+  ],
+  "acyclic": true
+}

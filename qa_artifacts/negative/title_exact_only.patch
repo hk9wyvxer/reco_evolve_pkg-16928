@@ -1,0 +1,43 @@
+diff --git a/app/reco/ranker.py b/app/reco/ranker.py
+index 1353c86..83b15af 100644
+--- a/app/reco/ranker.py
++++ b/app/reco/ranker.py
+@@ -1,23 +1,21 @@
+-"""Baseline ranker. Exact title match, then popularity. Nothing else."""
+-
++"""Negative control: exact title words with filters, nothing more."""
++from .models import Result, passes_filters
+ from .text import tokenize
+ 
+-
+ def rank_search(index, query, profile=None, filters=None, limit=10):
+-    from .models import Result
+-
++    if limit <= 0:
++        raise ValueError("limit must be positive")
+     terms = tokenize(query)
+     if not terms:
+         return []
+-    results = []
+-    for item_id in index.candidate_ids(terms):
+-        item = index.get(item_id)
+-        results.append(
+-            Result(
+-                item_id=item.id,
+-                score=float(item.popularity),
+-                reasons=("matched:title:" + terms[0],),
+-            )
+-        )
+-    results.sort(key=lambda r: (-r.score, r.item_id))
+-    return results[:limit]
++    out = []
++    for item in index.items():
++        if not passes_filters(item, filters):
++            continue
++        title_terms = set(tokenize(item.title))
++        hits = [t for t in terms if t in title_terms]
++        if hits:
++            out.append(Result(item.id, float(len(hits) * 10 + item.popularity / 100.0),
++                              tuple("matched:title:" + t for t in hits)))
++    out.sort(key=lambda r: (-r.score, r.item_id))
++    return out[:limit]

@@ -1,0 +1,289 @@
+{
+  "kill_rate": 1.0,
+  "mutants_killed": 35,
+  "mutants_survived": 0,
+  "mutants_total": 35,
+  "results": [
+    {
+      "description": "title matches lose their field strength",
+      "failing_tests": 1,
+      "file": "app/reco/ranker.py",
+      "id": "title-weight",
+      "status": "killed",
+      "tests_ran": 60
+    },
+    {
+      "description": "tag matches lose their field strength",
+      "failing_tests": 1,
+      "file": "app/reco/ranker.py",
+      "id": "tag-weight",
+      "status": "killed",
+      "tests_ran": 60
+    },
+    {
+      "description": "description spam outranks title matches",
+      "failing_tests": 3,
+      "file": "app/reco/ranker.py",
+      "id": "description-weight",
+      "status": "killed",
+      "tests_ran": 60
+    },
+    {
+      "description": "exact title phrase earns nothing",
+      "failing_tests": 1,
+      "file": "app/reco/ranker.py",
+      "id": "phrase-bonus",
+      "status": "killed",
+      "tests_ran": 60
+    },
+    {
+      "description": "prefix queries stop matching",
+      "failing_tests": 1,
+      "file": "app/reco/ranker.py",
+      "id": "prefix-factor",
+      "status": "killed",
+      "tests_ran": 60
+    },
+    {
+      "description": "synonym matches score zero",
+      "failing_tests": 0,
+      "file": "app/reco/ranker.py",
+      "id": "synonym-factor",
+      "status": "killed",
+      "tests_ran": 60
+    },
+    {
+      "description": "popularity dominates relevance",
+      "failing_tests": 1,
+      "file": "app/reco/ranker.py",
+      "id": "popularity-weight",
+      "status": "killed",
+      "tests_ran": 60
+    },
+    {
+      "description": "quality stops breaking ties",
+      "failing_tests": 1,
+      "file": "app/reco/ranker.py",
+      "id": "quality-weight",
+      "status": "killed",
+      "tests_ran": 60
+    },
+    {
+      "description": "freshness stops breaking ties",
+      "failing_tests": 1,
+      "file": "app/reco/ranker.py",
+      "id": "freshness-weight",
+      "status": "killed",
+      "tests_ran": 60
+    },
+    {
+      "description": "liked tags demote search results",
+      "failing_tests": 1,
+      "file": "app/reco/ranker.py",
+      "id": "liked-tag-bonus",
+      "status": "killed",
+      "tests_ran": 60
+    },
+    {
+      "description": "disliked tags boost search results",
+      "failing_tests": 1,
+      "file": "app/reco/ranker.py",
+      "id": "disliked-tag-penalty",
+      "status": "killed",
+      "tests_ran": 60
+    },
+    {
+      "description": "stopwords stay in the token stream",
+      "failing_tests": 2,
+      "file": "app/reco/text.py",
+      "id": "stopwords",
+      "status": "killed",
+      "tests_ran": 60
+    },
+    {
+      "description": "plural query terms stop matching singular forms",
+      "failing_tests": 3,
+      "file": "app/reco/text.py",
+      "id": "plural-stemming",
+      "status": "killed",
+      "tests_ran": 60
+    },
+    {
+      "description": "synonym canonical terms are never indexed",
+      "failing_tests": 0,
+      "file": "app/reco/text.py",
+      "id": "synonym-expansion",
+      "status": "killed",
+      "tests_ran": 60
+    },
+    {
+      "description": "removed items stay in the index",
+      "failing_tests": 2,
+      "file": "app/reco/index.py",
+      "id": "index-remove",
+      "status": "killed",
+      "tests_ran": 60
+    },
+    {
+      "description": "updated items keep stale vocabulary",
+      "failing_tests": 2,
+      "file": "app/reco/index.py",
+      "id": "index-update",
+      "status": "killed",
+      "tests_ran": 60
+    },
+    {
+      "description": "price ceiling inverts",
+      "failing_tests": 3,
+      "file": "app/reco/models.py",
+      "id": "price-filter",
+      "status": "killed",
+      "tests_ran": 60
+    },
+    {
+      "description": "out of stock items leak through",
+      "failing_tests": 3,
+      "file": "app/reco/models.py",
+      "id": "stock-filter",
+      "status": "killed",
+      "tests_ran": 60
+    },
+    {
+      "description": "locale filter is ignored",
+      "failing_tests": 2,
+      "file": "app/reco/models.py",
+      "id": "locale-filter",
+      "status": "killed",
+      "tests_ran": 60
+    },
+    {
+      "description": "category filter is ignored",
+      "failing_tests": 1,
+      "file": "app/reco/models.py",
+      "id": "category-filter",
+      "status": "killed",
+      "tests_ran": 60
+    },
+    {
+      "description": "excluded ids leak through",
+      "failing_tests": 1,
+      "file": "app/reco/models.py",
+      "id": "exclude-filter",
+      "status": "killed",
+      "tests_ran": 60
+    },
+    {
+      "description": "one category fills the top results",
+      "failing_tests": 2,
+      "file": "app/reco/recommender.py",
+      "id": "category-diversity",
+      "status": "killed",
+      "tests_ran": 60
+    },
+    {
+      "description": "one brand fills the top results",
+      "failing_tests": 1,
+      "file": "app/reco/recommender.py",
+      "id": "brand-diversity",
+      "status": "killed",
+      "tests_ran": 60
+    },
+    {
+      "description": "already seen items are recommended again",
+      "failing_tests": 3,
+      "file": "app/reco/recommender.py",
+      "id": "history-exclusion",
+      "status": "killed",
+      "tests_ran": 60
+    },
+    {
+      "description": "disliked tag items are recommended",
+      "failing_tests": 1,
+      "file": "app/reco/recommender.py",
+      "id": "disliked-exclusion",
+      "status": "killed",
+      "tests_ran": 60
+    },
+    {
+      "description": "liked tags stop shaping recommendations",
+      "failing_tests": 3,
+      "file": "app/reco/recommender.py",
+      "id": "liked-recommend-weight",
+      "status": "killed",
+      "tests_ran": 60
+    },
+    {
+      "description": "history similarity earns nothing",
+      "failing_tests": 1,
+      "file": "app/reco/recommender.py",
+      "id": "history-similarity",
+      "status": "killed",
+      "tests_ran": 60
+    },
+    {
+      "description": "cold start ignores popularity",
+      "failing_tests": 1,
+      "file": "app/reco/recommender.py",
+      "id": "cold-popularity",
+      "status": "killed",
+      "tests_ran": 60
+    },
+    {
+      "description": "seed similarity earns nothing",
+      "failing_tests": 1,
+      "file": "app/reco/recommender.py",
+      "id": "seed-similarity",
+      "status": "killed",
+      "tests_ran": 60
+    },
+    {
+      "description": "every page repeats the first page",
+      "failing_tests": 1,
+      "file": "app/reco/pipeline.py",
+      "id": "pagination-offset",
+      "status": "killed",
+      "tests_ran": 60
+    },
+    {
+      "description": "total reports page size not candidates",
+      "failing_tests": 2,
+      "file": "app/reco/pipeline.py",
+      "id": "total-count",
+      "status": "killed",
+      "tests_ran": 60
+    },
+    {
+      "description": "typo suggestions stop being offered",
+      "failing_tests": 1,
+      "file": "app/reco/pipeline.py",
+      "id": "suggestion-distance",
+      "status": "killed",
+      "tests_ran": 60
+    },
+    {
+      "description": "empty discovery query returns nothing",
+      "failing_tests": 3,
+      "file": "app/reco/pipeline.py",
+      "id": "empty-query-mode",
+      "status": "killed",
+      "tests_ran": 60
+    },
+    {
+      "description": "equal scores order by descending id",
+      "failing_tests": 1,
+      "file": "app/reco/ranker.py",
+      "id": "tie-break",
+      "status": "killed",
+      "tests_ran": 60
+    },
+    {
+      "description": "zero limit is silently accepted",
+      "failing_tests": 1,
+      "file": "app/reco/ranker.py",
+      "id": "limit-validation",
+      "status": "killed",
+      "tests_ran": 60
+    }
+  ],
+  "threshold": 0.85
+}

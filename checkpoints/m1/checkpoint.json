@@ -1,0 +1,14 @@
+{
+  "milestone_id": "M1",
+  "title": "Text normalization and incremental index",
+  "depends_on": [],
+  "probe": "index_probe",
+  "acceptance": [
+    "stopwords and plurals normalize",
+    "synonym canonical terms indexed",
+    "add remove update keep postings exact",
+    "mutation sequence equals fresh index"
+  ],
+  "checkpoint_path": "checkpoints/m1/checkpoint.json",
+  "replay": "python3 qa_artifacts/milestone_replay.py"
+}

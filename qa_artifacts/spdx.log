@@ -1,0 +1,6 @@
+SPDX dependency inventory
+verdict=clean third_party=0 requirements=0 copyleft_hits=0
+component reco_evolve_pkg source spdx=MIT
+component synthetic catalog spdx=MIT
+component Python 3.12 standard library spdx=PSF-2.0
+component python:3.12-slim-bookworm spdx=PSF-2.0

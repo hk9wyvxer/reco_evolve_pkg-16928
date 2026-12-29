@@ -1,0 +1,60 @@
+{
+  "checks": [
+    {
+      "check": "dag_acyclic",
+      "ok": true
+    },
+    {
+      "check": "dag_milestones_m1_m4",
+      "ok": true
+    },
+    {
+      "check": "checkpoints_match_dag",
+      "ok": true
+    },
+    {
+      "check": "trace_schema",
+      "ok": true
+    },
+    {
+      "check": "trace_monotonic",
+      "ok": true
+    },
+    {
+      "check": "trace_covers_milestones",
+      "ok": true
+    },
+    {
+      "check": "probe_m1",
+      "ok": true,
+      "output": "index probe ok",
+      "probe": "index_probe"
+    },
+    {
+      "check": "probe_m2",
+      "ok": true,
+      "output": "ranking probe ok",
+      "probe": "ranking_probe"
+    },
+    {
+      "check": "probe_m3",
+      "ok": true,
+      "output": "recommend probe ok",
+      "probe": "recommend_probe"
+    },
+    {
+      "check": "probe_m4",
+      "ok": true,
+      "output": "pipeline probe ok",
+      "probe": "pipeline_probe"
+    }
+  ],
+  "milestones": [
+    "M1",
+    "M2",
+    "M3",
+    "M4"
+  ],
+  "trace_records": 6,
+  "verdict": "pass"
+}

@@ -1,0 +1,45 @@
+{
+  "components": [
+    {
+      "name": "reco_evolve_pkg source",
+      "source": "original work",
+      "spdx": "MIT"
+    },
+    {
+      "name": "synthetic catalog",
+      "source": "invented seed data",
+      "spdx": "MIT"
+    },
+    {
+      "name": "Python 3.12 standard library",
+      "source": "python.org distribution",
+      "spdx": "PSF-2.0"
+    },
+    {
+      "name": "python:3.12-slim-bookworm",
+      "source": "Docker official image",
+      "spdx": "PSF-2.0"
+    }
+  ],
+  "copyleft_hits": [],
+  "requirements_entries": [],
+  "stdlib_modules_imported": [
+    "argparse",
+    "ast",
+    "collections",
+    "dataclasses",
+    "hashlib",
+    "json",
+    "math",
+    "os",
+    "pathlib",
+    "re",
+    "shutil",
+    "subprocess",
+    "sys",
+    "tempfile",
+    "unittest"
+  ],
+  "third_party_packages": [],
+  "verdict": "clean"
+}

@@ -1,0 +1,53 @@
+diff --git a/app/reco/pipeline.py b/app/reco/pipeline.py
+index 70c4840..c3f0a07 100644
+--- a/app/reco/pipeline.py
++++ b/app/reco/pipeline.py
+@@ -1,16 +1,10 @@
+-"""Baseline discovery pipeline. Query or nothing."""
+-
++"""Negative control pipeline."""
+ from .models import Page
+ from .ranker import rank_search
+-from .text import tokenize
+-
+ 
+ def suggest_query(index, query):
+     return None
+ 
+-
+ def discover(index, query="", profile=None, filters=None, limit=10, offset=0):
+-    if not tokenize(query):
+-        return Page(results=(), total=0, next_offset=None, suggestion=None)
+     ranked = rank_search(index, query, profile=profile, filters=filters, limit=limit)
+     return Page(results=tuple(ranked), total=len(ranked), next_offset=None, suggestion=None)
+diff --git a/app/reco/ranker.py b/app/reco/ranker.py
+index 1353c86..2fc5514 100644
+--- a/app/reco/ranker.py
++++ b/app/reco/ranker.py
+@@ -1,23 +1,7 @@
+-"""Baseline ranker. Exact title match, then popularity. Nothing else."""
+-
+-from .text import tokenize
+-
++"""Negative control: popularity for every query."""
++from .models import Result
+ 
+ def rank_search(index, query, profile=None, filters=None, limit=10):
+-    from .models import Result
+-
+-    terms = tokenize(query)
+-    if not terms:
+-        return []
+-    results = []
+-    for item_id in index.candidate_ids(terms):
+-        item = index.get(item_id)
+-        results.append(
+-            Result(
+-                item_id=item.id,
+-                score=float(item.popularity),
+-                reasons=("matched:title:" + terms[0],),
+-            )
+-        )
++    results = [Result(i.id, float(i.popularity), ("popular",)) for i in index.items()]
+     results.sort(key=lambda r: (-r.score, r.item_id))
+     return results[:limit]

@@ -1,0 +1,89 @@
+diff --git a/app/reco/pipeline.py b/app/reco/pipeline.py
+index 70c4840..c3f0a07 100644
+--- a/app/reco/pipeline.py
++++ b/app/reco/pipeline.py
+@@ -1,16 +1,10 @@
+-"""Baseline discovery pipeline. Query or nothing."""
+-
++"""Negative control pipeline."""
+ from .models import Page
+ from .ranker import rank_search
+-from .text import tokenize
+-
+ 
+ def suggest_query(index, query):
+     return None
+ 
+-
+ def discover(index, query="", profile=None, filters=None, limit=10, offset=0):
+-    if not tokenize(query):
+-        return Page(results=(), total=0, next_offset=None, suggestion=None)
+     ranked = rank_search(index, query, profile=profile, filters=filters, limit=limit)
+     return Page(results=tuple(ranked), total=len(ranked), next_offset=None, suggestion=None)
+diff --git a/app/reco/ranker.py b/app/reco/ranker.py
+index 1353c86..8d7ba9e 100644
+--- a/app/reco/ranker.py
++++ b/app/reco/ranker.py
+@@ -1,23 +1,13 @@
+-"""Baseline ranker. Exact title match, then popularity. Nothing else."""
+-
+-from .text import tokenize
+-
++"""Negative control: memorized seed ordering."""
++from .models import Result
++FIXED = ["item-001", "item-002", "item-018", "item-003", "item-004"]
+ 
+ def rank_search(index, query, profile=None, filters=None, limit=10):
+-    from .models import Result
+-
+-    terms = tokenize(query)
+-    if not terms:
+-        return []
+-    results = []
+-    for item_id in index.candidate_ids(terms):
+-        item = index.get(item_id)
+-        results.append(
+-            Result(
+-                item_id=item.id,
+-                score=float(item.popularity),
+-                reasons=("matched:title:" + terms[0],),
+-            )
+-        )
+-    results.sort(key=lambda r: (-r.score, r.item_id))
+-    return results[:limit]
++    out = []
++    for pos, item_id in enumerate(FIXED):
++        if item_id in index:
++            out.append(Result(item_id, float(100 - pos), ("matched:title:seed",)))
++    if not out:
++        for pos, item in enumerate(index.items()[:limit]):
++            out.append(Result(item.id, float(100 - pos), ("matched:title:seed",)))
++    return out[:limit]
+diff --git a/app/reco/recommender.py b/app/reco/recommender.py
+index bd39b08..e9d5f78 100644
+--- a/app/reco/recommender.py
++++ b/app/reco/recommender.py
+@@ -1,12 +1,13 @@
+-"""Baseline recommender. Global popularity for everyone."""
+-
++"""Negative control: memorized recommendation list."""
++from .models import Result
++FIXED = ["item-003", "item-002", "item-018", "item-001", "item-004"]
+ 
+ def recommend(index, profile=None, limit=10, filters=None, seed_item_id=None):
+-    from .models import Result
+-
+-    results = [
+-        Result(item_id=item.id, score=float(item.popularity), reasons=("popular",))
+-        for item in index.items()
+-    ]
+-    results.sort(key=lambda r: (-r.score, r.item_id))
+-    return results[:limit]
++    out = []
++    for pos, item_id in enumerate(FIXED):
++        if item_id in index:
++            out.append(Result(item_id, float(100 - pos), ("popular",)))
++    if not out:
++        for pos, item in enumerate(index.items()[:limit]):
++            out.append(Result(item.id, float(100 - pos), ("popular",)))
++    return out[:limit]
