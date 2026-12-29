@@ -3,21 +3,24 @@
     {
       "id": "M1",
       "title": "Text normalization and incremental index",
-      "depends_on": []
+      "depends_on": [],
+      "checkpoint_dir": "checkpoints/m1"
     },
     {
       "id": "M2",
       "title": "Field weighted search ranking",
       "depends_on": [
         "M1"
-      ]
+      ],
+      "checkpoint_dir": "checkpoints/m2"
     },
     {
       "id": "M3",
       "title": "Personalized recommendation and cold start",
       "depends_on": [
         "M1"
-      ]
+      ],
+      "checkpoint_dir": "checkpoints/m3"
     },
     {
       "id": "M4",
@@ -25,7 +28,8 @@
       "depends_on": [
         "M2",
         "M3"
-      ]
+      ],
+      "checkpoint_dir": "checkpoints/m4"
     }
   ],
   "edges": [
