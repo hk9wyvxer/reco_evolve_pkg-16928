@@ -19,14 +19,15 @@ if [ ! -f "$PATCH_FILE" ] && [ -f "$ROOT/solution/reference.patch" ]; then
   PATCH_FILE="$ROOT/solution/reference.patch"
 fi
 
-cd "$ROOT"
-if command -v git >/dev/null 2>&1 && git apply --check "$PATCH_FILE" 2>/dev/null; then
-  git apply "$PATCH_FILE"
-elif command -v patch >/dev/null 2>&1; then
-  patch -p1 < "$PATCH_FILE"
-else
-  python3 "$SCRIPT_DIR/apply_patch.py" "$ROOT" "$PATCH_FILE"
+APPLIER="$SCRIPT_DIR/apply_patch.py"
+if [ ! -f "$APPLIER" ] && [ -f "$ROOT/solution/apply_patch.py" ]; then
+  APPLIER="$ROOT/solution/apply_patch.py"
 fi
+
+cd "$ROOT"
+# Pure Python unified diff application: the slim container has no
+# external patch tooling, and none is needed.
+python3 "$APPLIER" "$ROOT" "$PATCH_FILE"
 
 python3 -m app.reco.cli --query "waterproof trail" >/dev/null
 echo "reference solution applied"

@@ -105,14 +105,14 @@ MUTANTS = [
 
 
 def apply_patch(tree, patch_path):
+    # Pure Python unified diff application only. The slim solve and
+    # verify containers ship no external patch tooling, so this path
+    # must never shell out to anything beyond the Python interpreter.
     proc = subprocess.run(
-        ["git", "apply", str(patch_path)], cwd=tree, capture_output=True, text=True
+        [sys.executable, str(tree / "solution" / "apply_patch.py"),
+         str(tree), str(patch_path)],
+        cwd=tree, capture_output=True, text=True,
     )
-    if proc.returncode != 0:
-        proc = subprocess.run(
-            [sys.executable, str(tree / "solution" / "apply_patch.py"), str(tree), str(patch_path)],
-            cwd=tree, capture_output=True, text=True,
-        )
     if proc.returncode != 0:
         raise RuntimeError("patch failed: " + str(patch_path) + " " + proc.stderr[:200])
 

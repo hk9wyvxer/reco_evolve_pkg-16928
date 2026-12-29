@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Minimal unified diff applier for environments without git or patch.
+"""Minimal pure Python unified diff applier, no external tooling.
 
 Handles the patch shape used in this repository: modified text files
 with context hunks, no binary content, no renames.

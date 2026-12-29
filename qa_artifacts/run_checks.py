@@ -9,7 +9,6 @@ regenerates and checks the checksum manifest last.
 import hashlib
 import json
 import re
-import subprocess
 import sys
 import tempfile
 from pathlib import Path
@@ -68,36 +67,33 @@ def validate_model_trial():
 
 
 def rebuild_checksums():
+    # Pure Python manifest rebuild and re-verification. No external
+    # tooling is invoked, so this runs unchanged in a bare
+    # python:3.12-slim container with no network. The skip set mirrors
+    # .gitignore so runtime artifacts never enter the manifest.
     manifest_rel = "qa_artifacts/checksums.sha256"
-    rels = []
-    if (ROOT / ".git").is_dir():
-        proc = subprocess.run(
-            ["git", "ls-files", "-z", "--cached", "--others", "--exclude-standard"],
-            cwd=ROOT, capture_output=True,
-        )
-        if proc.returncode == 0:
-            rels = sorted(p.decode("utf-8", "replace")
-                          for p in proc.stdout.split(b"\x00") if p)
-    if not rels:
-        rels = sorted(
-            p.relative_to(ROOT).as_posix()
-            for p in ROOT.rglob("*")
-            if p.is_file() and ".git" not in p.parts and "__pycache__" not in p.parts
-        )
+    skip_dirs = {".git", "__pycache__", ".pytest_cache", ".venv"}
+    skip_suffixes = {".pyc", ".sqlite3"}
+    rels = sorted(
+        p.relative_to(ROOT).as_posix()
+        for p in ROOT.rglob("*")
+        if p.is_file()
+        and not (skip_dirs & set(p.relative_to(ROOT).parts))
+        and p.suffix not in skip_suffixes
+        and p.name != ".DS_Store"
+    )
     entries = []
     for rel in rels:
         if rel == manifest_rel:
             continue
-        path = ROOT / rel
-        if not path.is_file():
-            continue
-        digest = hashlib.sha256(path.read_bytes()).hexdigest()
+        digest = hashlib.sha256((ROOT / rel).read_bytes()).hexdigest()
         entries.append("%s  %s" % (digest, rel))
     (ROOT / manifest_rel).write_text("\n".join(entries) + "\n", encoding="utf-8")
-    check = subprocess.run(
-        ["sha256sum", "-c", manifest_rel], cwd=ROOT, capture_output=True, text=True
+    verified = all(
+        hashlib.sha256((ROOT / rel).read_bytes()).hexdigest() == digest
+        for digest, rel in (line.split("  ", 1) for line in entries)
     )
-    return len(entries), check.returncode == 0
+    return len(entries), verified
 
 
 def main():
