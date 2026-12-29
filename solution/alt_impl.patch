@@ -1,0 +1,414 @@
+diff --git a/app/reco/index.py b/app/reco/index.py
+index d3c0722..8b79ef9 100644
+--- a/app/reco/index.py
++++ b/app/reco/index.py
+@@ -1,16 +1,40 @@
+-"""Baseline index. Only exact title words are indexed."""
++"""Alternate index: full rebuild on every mutation, set based fields."""
+ 
+ from collections import Counter
+ 
+-from .text import tokenize
++from .text import expand_terms, tokenize
++
++
++def _fields_for(item):
++    sources = {
++        "title": item.title,
++        "tags": " ".join(tag.replace("_", " ") for tag in item.tags),
++        "category": item.category,
++        "description": item.description,
++    }
++    return {name: Counter(expand_terms(tokenize(text))) for name, text in sources.items()}
+ 
+ 
+ class SearchIndex:
+     def __init__(self, items=()):
+         self._items = {}
+         self._postings = {}
++        self._fields = {}
+         for item in items:
+-            self.add(item)
++            if item.id in self._items:
++                raise ValueError("duplicate item id: " + item.id)
++            self._items[item.id] = item
++        self._rebuild()
++
++    def _rebuild(self):
++        self._postings = {}
++        self._fields = {}
++        for item in self._items.values():
++            fields = _fields_for(item)
++            self._fields[item.id] = fields
++            for counter in fields.values():
++                for term in counter:
++                    self._postings.setdefault(term, set()).add(item.id)
+ 
+     def __len__(self):
+         return len(self._items)
+@@ -28,28 +52,32 @@ class SearchIndex:
+         if item.id in self._items:
+             raise ValueError("duplicate item id: " + item.id)
+         self._items[item.id] = item
+-        for term in set(tokenize(item.title)):
+-            self._postings.setdefault(term, set()).add(item.id)
++        self._rebuild()
+ 
+     def remove(self, item_id):
+         if item_id not in self._items:
+             raise KeyError(item_id)
+         del self._items[item_id]
++        self._rebuild()
+ 
+     def update(self, item):
+         if item.id not in self._items:
+             raise KeyError(item.id)
+         self._items[item.id] = item
++        self._rebuild()
+ 
+     def vocabulary(self):
+         return set(self._postings)
+ 
+     def field_tokens(self, item_id):
+-        item = self._items[item_id]
+-        return {"title": Counter(tokenize(item.title))}
++        return self._fields[item_id]
+ 
+     def candidate_ids(self, terms):
++        wanted = set(expand_terms(list(terms)))
+         found = set()
+-        for term in terms:
+-            found.update(self._postings.get(term, set()))
+-        return {item_id for item_id in found if item_id in self._items}
++        for term, bucket in self._postings.items():
++            if term in wanted:
++                found.update(bucket)
++            elif len(term) > 3 and any(len(t) >= 4 and term.startswith(t) for t in terms):
++                found.update(bucket)
++        return found & set(self._items)
+diff --git a/app/reco/pipeline.py b/app/reco/pipeline.py
+index 70c4840..ee51ff1 100644
+--- a/app/reco/pipeline.py
++++ b/app/reco/pipeline.py
+@@ -1,16 +1,47 @@
+-"""Baseline discovery pipeline. Query or nothing."""
++"""Alternate pipeline: difflib based suggestion, same page contract."""
++
++import difflib
+ 
+ from .models import Page
+ from .ranker import rank_search
++from .recommender import recommend, rerank_diverse
+ from .text import tokenize
+ 
+ 
+ def suggest_query(index, query):
+-    return None
++    terms = tokenize(query)
++    if not terms:
++        return None
++    vocab = sorted(t for t in index.vocabulary() if not t.startswith("syn:"))
++    corrected = []
++    changed = False
++    for term in terms:
++        if term in vocab or len(term) < 3:
++            corrected.append(term)
++            continue
++        close = difflib.get_close_matches(term, vocab, n=1, cutoff=0.72)
++        if close:
++            corrected.append(close[0])
++            changed = True
++        else:
++            corrected.append(term)
++    return " ".join(corrected) if changed else None
+ 
+ 
+ def discover(index, query="", profile=None, filters=None, limit=10, offset=0):
++    if limit <= 0:
++        raise ValueError("limit must be positive")
++    if offset < 0:
++        raise ValueError("offset must not be negative")
+     if not tokenize(query):
+-        return Page(results=(), total=0, next_offset=None, suggestion=None)
+-    ranked = rank_search(index, query, profile=profile, filters=filters, limit=limit)
+-    return Page(results=tuple(ranked), total=len(ranked), next_offset=None, suggestion=None)
++        ranked = recommend(index, profile=profile, limit=100000, filters=filters)
++        suggestion = None
++    else:
++        ranked = rerank_diverse(
++            rank_search(index, query, profile=profile, filters=filters, limit=100000), index
++        )
++        suggestion = suggest_query(index, query)
++    total = len(ranked)
++    page = tuple(ranked[offset:offset + limit])
++    nxt = offset + len(page) if offset + len(page) < total else None
++    return Page(results=page, total=total, next_offset=nxt, suggestion=suggestion)
+diff --git a/app/reco/ranker.py b/app/reco/ranker.py
+index 1353c86..bc1c6d1 100644
+--- a/app/reco/ranker.py
++++ b/app/reco/ranker.py
+@@ -1,23 +1,78 @@
+-"""Baseline ranker. Exact title match, then popularity. Nothing else."""
++"""Alternate ranker: set overlap fields, damped popularity curve."""
+ 
+-from .text import tokenize
++import math
+ 
++from .models import Result, item_tags, normalized_tag, passes_filters
++from .text import canonical_of, phrase_of, tokenize
+ 
+-def rank_search(index, query, profile=None, filters=None, limit=10):
+-    from .models import Result
++WEIGHTS = {"title": 4.2, "tags": 3.1, "category": 1.6, "description": 0.7}
++
++
++def _hit(counter, term):
++    if term in counter:
++        return 1.0
++    canon = canonical_of(term)
++    if canon and canon in counter:
++        return 0.8
++    if len(term) >= 4 and any(t.startswith(term) and ":" not in t for t in counter):
++        return 0.55
++    return 0.0
+ 
++
++def rank_search(index, query, profile=None, filters=None, limit=10):
++    if limit <= 0:
++        raise ValueError("limit must be positive")
+     terms = tokenize(query)
+     if not terms:
+         return []
+-    results = []
++    liked = {normalized_tag(t) for t in (profile.liked_tags if profile else ())}
++    disliked = {normalized_tag(t) for t in (profile.disliked_tags if profile else ())}
++    history_cats = {
++        index.get(h).category for h in (profile.history_ids if profile else ()) if h in index
++    }
++    out = []
+     for item_id in index.candidate_ids(terms):
+         item = index.get(item_id)
+-        results.append(
+-            Result(
+-                item_id=item.id,
+-                score=float(item.popularity),
+-                reasons=("matched:title:" + terms[0],),
+-            )
+-        )
+-    results.sort(key=lambda r: (-r.score, r.item_id))
+-    return results[:limit]
++        if not passes_filters(item, filters):
++            continue
++        fields = index.field_tokens(item_id)
++        relevance = 0.0
++        reasons = []
++        for term in terms:
++            for name, weight in WEIGHTS.items():
++                factor = _hit(fields[name], term)
++                if factor:
++                    relevance += weight * factor
++                    label = "tag" if name == "tags" else name
++                    reasons.append("matched:" + label + ":" + term)
++        if relevance == 0:
++            continue
++        if len(terms) > 1 and " ".join(terms) in phrase_of(item.title):
++            relevance += 3.2
++            reasons.append("matched:phrase:title")
++        elif len(terms) > 1 and " ".join(terms) in phrase_of(item.description):
++            relevance += 1.0
++            reasons.append("matched:phrase:description")
++        score = relevance
++        score += math.sqrt(max(item.popularity, 0.0) / 100.0) * 0.7
++        score += (item.quality ** 2) * 0.6
++        score += 0.35 / (1.0 + item.freshness_days / 30.0)
++        if item.popularity >= 80:
++            reasons.append("popular")
++        if item.quality >= 0.9:
++            reasons.append("quality")
++        if item.freshness_days <= 14:
++            reasons.append("fresh")
++        tags = item_tags(item)
++        for tag in sorted(tags & liked):
++            score += 0.65
++            reasons.append("liked_tag:" + tag)
++        for tag in sorted(tags & disliked):
++            score -= 2.2
++            reasons.append("disliked_tag:" + tag)
++        if item.category in history_cats:
++            score += 0.35
++            reasons.append("history_category:" + item.category)
++        out.append(Result(item.id, score, tuple(dict.fromkeys(reasons))))
++    out.sort(key=lambda r: (-r.score, r.item_id))
++    return out[:limit]
+diff --git a/app/reco/recommender.py b/app/reco/recommender.py
+index bd39b08..1f09daf 100644
+--- a/app/reco/recommender.py
++++ b/app/reco/recommender.py
+@@ -1,12 +1,88 @@
+-"""Baseline recommender. Global popularity for everyone."""
++"""Alternate recommender: tag centroid overlap, stronger diversity."""
++
++import math
++
++from .models import Result, UserProfile, item_tags, normalized_tag, passes_filters
++
++
++def rerank_diverse(results, index):
++    pool = sorted(results, key=lambda r: (-r.score, r.item_id))
++    chosen = []
++    cats = {}
++    brands = {}
++    while pool:
++        scored = []
++        for cand in pool:
++            item = index.get(cand.item_id)
++            adjusted = cand.score - 1.7 * cats.get(item.category, 0) - 1.1 * brands.get(item.brand, 0)
++            scored.append((adjusted, cand))
++        scored.sort(key=lambda pair: (-pair[0], pair[1].item_id))
++        adjusted, best = scored[0]
++        item = index.get(best.item_id)
++        cats[item.category] = cats.get(item.category, 0) + 1
++        brands[item.brand] = brands.get(item.brand, 0) + 1
++        chosen.append(Result(best.item_id, adjusted, best.reasons))
++        pool.remove(best)
++    return chosen
+ 
+ 
+ def recommend(index, profile=None, limit=10, filters=None, seed_item_id=None):
+-    from .models import Result
+-
+-    results = [
+-        Result(item_id=item.id, score=float(item.popularity), reasons=("popular",))
+-        for item in index.items()
+-    ]
+-    results.sort(key=lambda r: (-r.score, r.item_id))
+-    return results[:limit]
++    if limit <= 0:
++        raise ValueError("limit must be positive")
++    profile = profile or UserProfile()
++    liked = {normalized_tag(t) for t in profile.liked_tags}
++    disliked = {normalized_tag(t) for t in profile.disliked_tags}
++    history = [index.get(h) for h in profile.history_ids if h in index]
++    seed = index.get(seed_item_id) if seed_item_id is not None else None
++    centroid = {}
++    for tag in liked:
++        centroid[tag] = centroid.get(tag, 0.0) + 2.4
++    for past in history:
++        for tag in item_tags(past):
++            centroid[tag] = centroid.get(tag, 0.0) + 1.1
++    if seed is not None:
++        for tag in item_tags(seed):
++            centroid[tag] = centroid.get(tag, 0.0) + 1.6
++    history_cats = {past.category for past in history}
++    out = []
++    for item in index.items():
++        if item.id in profile.history_ids or (seed is not None and item.id == seed.id):
++            continue
++        if not passes_filters(item, filters):
++            continue
++        tags = item_tags(item)
++        if tags & disliked:
++            continue
++        reasons = []
++        score = math.log1p(max(item.popularity, 0.0)) / math.log(101.0) * 0.95
++        score += item.quality * 0.55 + 0.3 / (1.0 + item.freshness_days / 45.0)
++        overlap = sum(centroid.get(tag, 0.0) for tag in tags)
++        if overlap:
++            score += overlap / math.sqrt(max(len(tags), 1))
++        for tag in sorted(tags & liked):
++            reasons.append("liked_tag:" + tag)
++        for past in history:
++            if tags & item_tags(past):
++                reasons.append("similar_to:" + past.id)
++        if item.category in history_cats:
++            score += 1.3
++            reasons.append("history_category:" + item.category)
++        if seed is not None:
++            if tags & item_tags(seed):
++                reasons.append("similar_to:" + seed.id)
++            if item.category == seed.category:
++                score += 1.8
++                reasons.append("seed_category:" + item.category)
++        if item.popularity >= 80:
++            reasons.append("popular")
++        if item.quality >= 0.9:
++            reasons.append("quality")
++        if item.freshness_days <= 14:
++            reasons.append("fresh")
++        if not liked and not history and seed is None:
++            reasons.append("cold_start")
++        if not reasons:
++            reasons.append("catalog")
++        out.append(Result(item.id, score, tuple(dict.fromkeys(reasons))))
++    out.sort(key=lambda r: (-r.score, r.item_id))
++    return rerank_diverse(out, index)[:limit]
+diff --git a/app/reco/text.py b/app/reco/text.py
+index 771d3cf..ecf8c01 100644
+--- a/app/reco/text.py
++++ b/app/reco/text.py
+@@ -1,20 +1,57 @@
+-"""Baseline text handling. Deliberately naive.
+-
+-Known gaps the evolution must close: stopwords stay in the stream,
+-plurals do not match singulars, and synonyms are unknown.
+-"""
++"""Alternate normalization: canonical map built from group heads."""
+ 
+ import re
+ 
+-_TOKEN_RE = re.compile(r"[a-z0-9]+")
++STOPWORDS = frozenset(
++    ["a", "an", "the", "and", "or", "of", "for", "to", "in", "on", "with",
++     "by", "at", "from", "is", "are", "be", "this", "that", "it", "its", "as"]
++)
++
++_GROUPS = {
++    "audio": ["headphone", "earbud", "headset", "speaker"],
++    "rain": ["waterproof", "storm", "poncho", "shell"],
++    "trail": ["hike", "trek", "outdoor"],
++    "desk": ["office", "workspace"],
++    "sleep": ["rest", "night"],
++    "run": ["jog"],
++    "kitchen": ["cook"],
++    "fitness": ["training", "strength"],
++}
++_CANON = {}
++for _head, _members in _GROUPS.items():
++    _CANON[_head] = "syn:" + _head
++    for _member in _members:
++        _CANON[_member] = "syn:" + _head
++
++_IRREGULAR = {"running": "run", "jogging": "jog", "hiking": "hike",
++              "cooking": "cook", "swimming": "swim", "camping": "camp"}
++
++
++def _stem(word):
++    if word in _IRREGULAR:
++        return _IRREGULAR[word]
++    for suffix, replacement in (("ies", "y"), ("ses", "s"), ("s", "")):
++        if len(word) > 3 and word.endswith(suffix) and not word.endswith("ss"):
++            return word[: -len(suffix)] + replacement
++    return word
+ 
+ 
+ def tokenize(text):
+-    return _TOKEN_RE.findall(str(text).lower())
++    words = re.findall(r"[a-z0-9]+", str(text).lower())
++    return [_stem(w) for w in words if w not in STOPWORDS and _stem(w) not in STOPWORDS]
+ 
+ 
+ def expand_terms(terms):
+-    return list(terms)
++    out = []
++    for term in terms:
++        for value in (term, _CANON.get(term)):
++            if value and value not in out:
++                out.append(value)
++    return out
++
++
++def canonical_of(term):
++    return _CANON.get(term)
+ 
+ 
+ def phrase_of(text):
