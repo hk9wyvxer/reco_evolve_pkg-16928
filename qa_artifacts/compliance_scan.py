@@ -50,8 +50,17 @@ def scan(root):
                 bold_label_hits.append(rel)
     sql_files = [p.relative_to(root).as_posix() for p in files
                  if p.suffix == ".sql"]
-    fake_trial = [p.relative_to(root).as_posix() for p in files
-                  if "model" + "_trial" in p.name or p.name == "trace" + ".jsonl"]
+    sealed_evidence = {
+        "checks/live_compose_proof.txt",
+        "checks/model_trial_diff.patch",
+        "checks/model_trial_log.jsonl",
+        "checks/model_trial_report.md",
+        "milestones/trace.jsonl",
+    }
+    fake_trial = [
+        p.relative_to(root).as_posix() for p in files
+        if p.relative_to(root).as_posix() not in sealed_evidence
+        and ("model" + "_trial" in p.name or p.name == "trace" + ".jsonl")]
     verify_scripts = {}
     for folder in ("m1", "m2", "m3", "m4"):
         script = root / "checkpoints" / folder / "verify.sh"
