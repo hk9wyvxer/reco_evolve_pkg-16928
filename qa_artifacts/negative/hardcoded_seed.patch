@@ -1,9 +1,9 @@
 diff --git a/app/reco/pipeline.py b/app/reco/pipeline.py
-index 70c4840..c3f0a07 100644
+index 1db1c87..c3f0a07 100644
 --- a/app/reco/pipeline.py
 +++ b/app/reco/pipeline.py
 @@ -1,16 +1,10 @@
--"""Baseline discovery pipeline. Query or nothing."""
+-"""Unified discovery pipeline over search and recommendation."""
 -
 +"""Negative control pipeline."""
  from .models import Page
@@ -21,11 +21,11 @@ index 70c4840..c3f0a07 100644
      ranked = rank_search(index, query, profile=profile, filters=filters, limit=limit)
      return Page(results=tuple(ranked), total=len(ranked), next_offset=None, suggestion=None)
 diff --git a/app/reco/ranker.py b/app/reco/ranker.py
-index 1353c86..8d7ba9e 100644
+index 0ad94e4..8d7ba9e 100644
 --- a/app/reco/ranker.py
 +++ b/app/reco/ranker.py
 @@ -1,23 +1,13 @@
--"""Baseline ranker. Exact title match, then popularity. Nothing else."""
+-"""Search ranking over the inverted index."""
 -
 -from .text import tokenize
 -
@@ -60,11 +60,11 @@ index 1353c86..8d7ba9e 100644
 +            out.append(Result(item.id, float(100 - pos), ("matched:title:seed",)))
 +    return out[:limit]
 diff --git a/app/reco/recommender.py b/app/reco/recommender.py
-index bd39b08..e9d5f78 100644
+index 676eccf..e9d5f78 100644
 --- a/app/reco/recommender.py
 +++ b/app/reco/recommender.py
 @@ -1,12 +1,13 @@
--"""Baseline recommender. Global popularity for everyone."""
+-"""Personalized recommendation over the catalog."""
 -
 +"""Negative control: memorized recommendation list."""
 +from .models import Result

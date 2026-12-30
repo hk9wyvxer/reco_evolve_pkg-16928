@@ -1,11 +1,10 @@
 Milestone checkpoint replay
-verdict=pass checks=10 trace_records=6
+verdict=pass checks=9 trace_records=0
 dag_acyclic ok=True
 dag_milestones_m1_m4 ok=True
 checkpoints_match_dag ok=True
-trace_schema ok=True
-trace_monotonic ok=True
-trace_covers_milestones ok=True
+checkpoint_fields ok=True
+verify_scripts_present ok=True
 probe_m1 ok=True
 probe_m2 ok=True
 probe_m3 ok=True

@@ -1,2 +1,0 @@
-# No third party packages. Python 3.12 standard library only.
-# SPDX: MIT for this repository, PSF-2.0 for the Python standard library.

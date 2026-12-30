@@ -9,31 +9,41 @@ from .models import Filters, UserProfile
 from .pipeline import discover
 
 
-def main(argv=None):
-    parser = argparse.ArgumentParser(prog="reco-cli")
-    parser.add_argument("--query", default="")
-    parser.add_argument("--limit", type=int, default=5)
-    parser.add_argument("--liked", default="")
-    args = parser.parse_args(argv)
+def render_probe(query="", limit=5, liked=()):
+    """Run one discovery probe and return the JSON shaped payload."""
     index = SearchIndex(seed_items())
-    liked = tuple(part.strip() for part in args.liked.split(",") if part.strip())
     page = discover(
         index,
-        query=args.query,
-        profile=UserProfile(liked_tags=liked),
+        query=query,
+        profile=UserProfile(liked_tags=tuple(liked)),
         filters=Filters(),
-        limit=args.limit,
+        limit=limit,
     )
-    payload = {
-        "query": args.query,
+    return {
+        "query": query,
         "total": page.total,
         "next_offset": page.next_offset,
         "suggestion": page.suggestion,
         "results": [
-            {"item_id": r.item_id, "score": round(r.score, 4), "reasons": list(r.reasons)}
+            {"item_id": r.item_id, "score": round(r.score, 4),
+             "reasons": list(r.reasons)}
             for r in page.results
         ],
     }
+
+
+def build_parser():
+    parser = argparse.ArgumentParser(prog="reco-cli")
+    parser.add_argument("--query", default="")
+    parser.add_argument("--limit", type=int, default=5)
+    parser.add_argument("--liked", default="")
+    return parser
+
+
+def main(argv=None):
+    args = build_parser().parse_args(argv)
+    liked = tuple(part.strip() for part in args.liked.split(",") if part.strip())
+    payload = render_probe(query=args.query, limit=args.limit, liked=liked)
     print(json.dumps(payload, indent=2, sort_keys=True))
     return 0
 

@@ -10,7 +10,7 @@
       "file": "app/reco/ranker.py",
       "id": "title-weight",
       "status": "killed",
-      "tests_ran": 60
+      "tests_ran": 80
     },
     {
       "description": "tag matches lose their field strength",
@@ -18,7 +18,7 @@
       "file": "app/reco/ranker.py",
       "id": "tag-weight",
       "status": "killed",
-      "tests_ran": 60
+      "tests_ran": 80
     },
     {
       "description": "description spam outranks title matches",
@@ -26,7 +26,7 @@
       "file": "app/reco/ranker.py",
       "id": "description-weight",
       "status": "killed",
-      "tests_ran": 60
+      "tests_ran": 80
     },
     {
       "description": "exact title phrase earns nothing",
@@ -34,7 +34,7 @@
       "file": "app/reco/ranker.py",
       "id": "phrase-bonus",
       "status": "killed",
-      "tests_ran": 60
+      "tests_ran": 80
     },
     {
       "description": "prefix queries stop matching",
@@ -42,15 +42,15 @@
       "file": "app/reco/ranker.py",
       "id": "prefix-factor",
       "status": "killed",
-      "tests_ran": 60
+      "tests_ran": 80
     },
     {
       "description": "synonym matches score zero",
-      "failing_tests": 0,
+      "failing_tests": 2,
       "file": "app/reco/ranker.py",
       "id": "synonym-factor",
       "status": "killed",
-      "tests_ran": 60
+      "tests_ran": 80
     },
     {
       "description": "popularity dominates relevance",
@@ -58,7 +58,7 @@
       "file": "app/reco/ranker.py",
       "id": "popularity-weight",
       "status": "killed",
-      "tests_ran": 60
+      "tests_ran": 80
     },
     {
       "description": "quality stops breaking ties",
@@ -66,7 +66,7 @@
       "file": "app/reco/ranker.py",
       "id": "quality-weight",
       "status": "killed",
-      "tests_ran": 60
+      "tests_ran": 80
     },
     {
       "description": "freshness stops breaking ties",
@@ -74,7 +74,7 @@
       "file": "app/reco/ranker.py",
       "id": "freshness-weight",
       "status": "killed",
-      "tests_ran": 60
+      "tests_ran": 80
     },
     {
       "description": "liked tags demote search results",
@@ -82,7 +82,7 @@
       "file": "app/reco/ranker.py",
       "id": "liked-tag-bonus",
       "status": "killed",
-      "tests_ran": 60
+      "tests_ran": 80
     },
     {
       "description": "disliked tags boost search results",
@@ -90,7 +90,7 @@
       "file": "app/reco/ranker.py",
       "id": "disliked-tag-penalty",
       "status": "killed",
-      "tests_ran": 60
+      "tests_ran": 80
     },
     {
       "description": "stopwords stay in the token stream",
@@ -98,23 +98,23 @@
       "file": "app/reco/text.py",
       "id": "stopwords",
       "status": "killed",
-      "tests_ran": 60
+      "tests_ran": 80
     },
     {
       "description": "plural query terms stop matching singular forms",
-      "failing_tests": 3,
+      "failing_tests": 4,
       "file": "app/reco/text.py",
       "id": "plural-stemming",
       "status": "killed",
-      "tests_ran": 60
+      "tests_ran": 80
     },
     {
       "description": "synonym canonical terms are never indexed",
-      "failing_tests": 0,
+      "failing_tests": 2,
       "file": "app/reco/text.py",
       "id": "synonym-expansion",
       "status": "killed",
-      "tests_ran": 60
+      "tests_ran": 80
     },
     {
       "description": "removed items stay in the index",
@@ -122,7 +122,7 @@
       "file": "app/reco/index.py",
       "id": "index-remove",
       "status": "killed",
-      "tests_ran": 60
+      "tests_ran": 80
     },
     {
       "description": "updated items keep stale vocabulary",
@@ -130,7 +130,7 @@
       "file": "app/reco/index.py",
       "id": "index-update",
       "status": "killed",
-      "tests_ran": 60
+      "tests_ran": 80
     },
     {
       "description": "price ceiling inverts",
@@ -138,15 +138,15 @@
       "file": "app/reco/models.py",
       "id": "price-filter",
       "status": "killed",
-      "tests_ran": 60
+      "tests_ran": 80
     },
     {
       "description": "out of stock items leak through",
-      "failing_tests": 3,
+      "failing_tests": 4,
       "file": "app/reco/models.py",
       "id": "stock-filter",
       "status": "killed",
-      "tests_ran": 60
+      "tests_ran": 80
     },
     {
       "description": "locale filter is ignored",
@@ -154,7 +154,7 @@
       "file": "app/reco/models.py",
       "id": "locale-filter",
       "status": "killed",
-      "tests_ran": 60
+      "tests_ran": 80
     },
     {
       "description": "category filter is ignored",
@@ -162,7 +162,7 @@
       "file": "app/reco/models.py",
       "id": "category-filter",
       "status": "killed",
-      "tests_ran": 60
+      "tests_ran": 80
     },
     {
       "description": "excluded ids leak through",
@@ -170,7 +170,7 @@
       "file": "app/reco/models.py",
       "id": "exclude-filter",
       "status": "killed",
-      "tests_ran": 60
+      "tests_ran": 80
     },
     {
       "description": "one category fills the top results",
@@ -178,7 +178,7 @@
       "file": "app/reco/recommender.py",
       "id": "category-diversity",
       "status": "killed",
-      "tests_ran": 60
+      "tests_ran": 80
     },
     {
       "description": "one brand fills the top results",
@@ -186,7 +186,7 @@
       "file": "app/reco/recommender.py",
       "id": "brand-diversity",
       "status": "killed",
-      "tests_ran": 60
+      "tests_ran": 80
     },
     {
       "description": "already seen items are recommended again",
@@ -194,7 +194,7 @@
       "file": "app/reco/recommender.py",
       "id": "history-exclusion",
       "status": "killed",
-      "tests_ran": 60
+      "tests_ran": 80
     },
     {
       "description": "disliked tag items are recommended",
@@ -202,7 +202,7 @@
       "file": "app/reco/recommender.py",
       "id": "disliked-exclusion",
       "status": "killed",
-      "tests_ran": 60
+      "tests_ran": 80
     },
     {
       "description": "liked tags stop shaping recommendations",
@@ -210,7 +210,7 @@
       "file": "app/reco/recommender.py",
       "id": "liked-recommend-weight",
       "status": "killed",
-      "tests_ran": 60
+      "tests_ran": 80
     },
     {
       "description": "history similarity earns nothing",
@@ -218,15 +218,15 @@
       "file": "app/reco/recommender.py",
       "id": "history-similarity",
       "status": "killed",
-      "tests_ran": 60
+      "tests_ran": 80
     },
     {
       "description": "cold start ignores popularity",
-      "failing_tests": 1,
+      "failing_tests": 3,
       "file": "app/reco/recommender.py",
       "id": "cold-popularity",
       "status": "killed",
-      "tests_ran": 60
+      "tests_ran": 80
     },
     {
       "description": "seed similarity earns nothing",
@@ -234,7 +234,7 @@
       "file": "app/reco/recommender.py",
       "id": "seed-similarity",
       "status": "killed",
-      "tests_ran": 60
+      "tests_ran": 80
     },
     {
       "description": "every page repeats the first page",
@@ -242,31 +242,31 @@
       "file": "app/reco/pipeline.py",
       "id": "pagination-offset",
       "status": "killed",
-      "tests_ran": 60
+      "tests_ran": 80
     },
     {
       "description": "total reports page size not candidates",
-      "failing_tests": 2,
+      "failing_tests": 3,
       "file": "app/reco/pipeline.py",
       "id": "total-count",
       "status": "killed",
-      "tests_ran": 60
+      "tests_ran": 80
     },
     {
       "description": "typo suggestions stop being offered",
-      "failing_tests": 1,
+      "failing_tests": 2,
       "file": "app/reco/pipeline.py",
       "id": "suggestion-distance",
       "status": "killed",
-      "tests_ran": 60
+      "tests_ran": 80
     },
     {
       "description": "empty discovery query returns nothing",
-      "failing_tests": 3,
+      "failing_tests": 4,
       "file": "app/reco/pipeline.py",
       "id": "empty-query-mode",
       "status": "killed",
-      "tests_ran": 60
+      "tests_ran": 80
     },
     {
       "description": "equal scores order by descending id",
@@ -274,7 +274,7 @@
       "file": "app/reco/ranker.py",
       "id": "tie-break",
       "status": "killed",
-      "tests_ran": 60
+      "tests_ran": 80
     },
     {
       "description": "zero limit is silently accepted",
@@ -282,8 +282,8 @@
       "file": "app/reco/ranker.py",
       "id": "limit-validation",
       "status": "killed",
-      "tests_ran": 60
+      "tests_ran": 80
     }
   ],
-  "threshold": 0.85
+  "threshold": 0.95
 }

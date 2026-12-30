@@ -1,8 +1,4 @@
-"""Baseline text handling. Deliberately naive.
-
-Known gaps the evolution must close: stopwords stay in the stream,
-plurals do not match singulars, and synonyms are unknown.
-"""
+"""Text handling for catalog fields and shopper queries."""
 
 import re
 

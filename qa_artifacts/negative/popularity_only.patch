@@ -1,9 +1,9 @@
 diff --git a/app/reco/pipeline.py b/app/reco/pipeline.py
-index 70c4840..c3f0a07 100644
+index 1db1c87..c3f0a07 100644
 --- a/app/reco/pipeline.py
 +++ b/app/reco/pipeline.py
 @@ -1,16 +1,10 @@
--"""Baseline discovery pipeline. Query or nothing."""
+-"""Unified discovery pipeline over search and recommendation."""
 -
 +"""Negative control pipeline."""
  from .models import Page
@@ -21,11 +21,11 @@ index 70c4840..c3f0a07 100644
      ranked = rank_search(index, query, profile=profile, filters=filters, limit=limit)
      return Page(results=tuple(ranked), total=len(ranked), next_offset=None, suggestion=None)
 diff --git a/app/reco/ranker.py b/app/reco/ranker.py
-index 1353c86..2fc5514 100644
+index 0ad94e4..2fc5514 100644
 --- a/app/reco/ranker.py
 +++ b/app/reco/ranker.py
 @@ -1,23 +1,7 @@
--"""Baseline ranker. Exact title match, then popularity. Nothing else."""
+-"""Search ranking over the inverted index."""
 -
 -from .text import tokenize
 -

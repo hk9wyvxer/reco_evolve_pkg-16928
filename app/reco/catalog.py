@@ -29,3 +29,22 @@ def seed_items():
             )
         )
     return items
+
+
+def items_by_id(items):
+    return {item.id: item for item in items}
+
+
+def catalog_categories(items):
+    return sorted({item.category for item in items})
+
+
+def catalog_brands(items):
+    return sorted({item.brand for item in items})
+
+
+def find_item(items, item_id):
+    for item in items:
+        if item.id == item_id:
+            return item
+    return None

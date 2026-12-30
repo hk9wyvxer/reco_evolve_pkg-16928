@@ -1,0 +1,47 @@
+{
+  "checks": {
+    "banned_punctuation_hits": [],
+    "bold_label_hits": [],
+    "duplicate_files": [],
+    "fake_trial_artifacts": [],
+    "sql_files": [
+      "db/init/001_schema.sql"
+    ],
+    "verify_scripts": {
+      "m1": {
+        "exists": true,
+        "exit_on_failure": true,
+        "no_bytecode_env": true,
+        "no_pipe_tail": true,
+        "python_dash_b": true,
+        "shebang_sh": true
+      },
+      "m2": {
+        "exists": true,
+        "exit_on_failure": true,
+        "no_bytecode_env": true,
+        "no_pipe_tail": true,
+        "python_dash_b": true,
+        "shebang_sh": true
+      },
+      "m3": {
+        "exists": true,
+        "exit_on_failure": true,
+        "no_bytecode_env": true,
+        "no_pipe_tail": true,
+        "python_dash_b": true,
+        "shebang_sh": true
+      },
+      "m4": {
+        "exists": true,
+        "exit_on_failure": true,
+        "no_bytecode_env": true,
+        "no_pipe_tail": true,
+        "python_dash_b": true,
+        "shebang_sh": true
+      }
+    }
+  },
+  "files_scanned": 95,
+  "ok": true
+}

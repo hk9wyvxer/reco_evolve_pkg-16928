@@ -127,19 +127,23 @@ def copy_tree(root, dest):
 def run_suite(tree):
     env = dict(os.environ, PYTHONHASHSEED="0", PYTHONDONTWRITEBYTECODE="1")
     proc = subprocess.run(
-        [sys.executable, "-m", "unittest", "discover", "-s", "tests"],
+        [sys.executable, "-B", "-m", "unittest", "discover", "-s", "tests"],
         cwd=tree, capture_output=True, text=True, env=env, timeout=120,
     )
     output = proc.stdout + proc.stderr
     ran = re.search(r"Ran (\d+) tests", output)
-    failed = re.search(r"FAILED \(failures=(\d+)(?:, errors=(\d+))?\)", output)
-    failures = int(failed.group(1)) if failed else 0
-    errors = int(failed.group(2) or 0) if failed else 0
+    fail_match = re.search(r"failures=(\d+)", output)
+    error_match = re.search(r"errors=(\d+)", output)
+    skip_match = re.search(r"skipped=(\d+)", output)
+    failures = int(fail_match.group(1)) if fail_match else 0
+    errors = int(error_match.group(1)) if error_match else 0
+    skipped = int(skip_match.group(1)) if skip_match else 0
     return {
         "exit_code": proc.returncode,
         "tests_ran": int(ran.group(1)) if ran else 0,
         "failures": failures,
         "errors": errors,
+        "skipped": skipped,
         "output": output,
     }
 
@@ -180,7 +184,7 @@ def run_mutations(root):
         "mutants_killed": killed,
         "mutants_survived": total - killed,
         "kill_rate": round(killed / total, 4) if total else 0.0,
-        "threshold": 0.85,
+        "threshold": 0.95,
         "results": results,
     }
 

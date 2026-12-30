@@ -1,4 +1,4 @@
-"""Baseline index. Only exact title words are indexed."""
+"""In memory inverted index over catalog items."""
 
 from collections import Counter
 

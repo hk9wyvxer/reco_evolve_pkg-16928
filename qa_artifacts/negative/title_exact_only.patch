@@ -1,9 +1,9 @@
 diff --git a/app/reco/ranker.py b/app/reco/ranker.py
-index 1353c86..83b15af 100644
+index 0ad94e4..83b15af 100644
 --- a/app/reco/ranker.py
 +++ b/app/reco/ranker.py
 @@ -1,23 +1,21 @@
--"""Baseline ranker. Exact title match, then popularity. Nothing else."""
+-"""Search ranking over the inverted index."""
 -
 +"""Negative control: exact title words with filters, nothing more."""
 +from .models import Result, passes_filters

@@ -1,9 +1,9 @@
 diff --git a/app/reco/index.py b/app/reco/index.py
-index d3c0722..2af853f 100644
+index 65a911a..2af853f 100644
 --- a/app/reco/index.py
 +++ b/app/reco/index.py
 @@ -1,14 +1,27 @@
--"""Baseline index. Only exact title words are indexed."""
+-"""In memory inverted index over catalog items."""
 +"""Incremental inverted index over every searchable field."""
  
  from collections import Counter
@@ -101,11 +101,11 @@ index d3c0722..2af853f 100644
 +                        found.update(bucket)
          return {item_id for item_id in found if item_id in self._items}
 diff --git a/app/reco/ranker.py b/app/reco/ranker.py
-index 1353c86..c11011c 100644
+index 0ad94e4..c11011c 100644
 --- a/app/reco/ranker.py
 +++ b/app/reco/ranker.py
 @@ -1,23 +1,111 @@
--"""Baseline ranker. Exact title match, then popularity. Nothing else."""
+-"""Search ranking over the inverted index."""
 +"""Field weighted search ranking with bounded popularity signals."""
  
 -from .text import tokenize
@@ -228,18 +228,16 @@ index 1353c86..c11011c 100644
      results.sort(key=lambda r: (-r.score, r.item_id))
      return results[:limit]
 diff --git a/app/reco/text.py b/app/reco/text.py
-index 771d3cf..d089348 100644
+index ea08f53..d089348 100644
 --- a/app/reco/text.py
 +++ b/app/reco/text.py
-@@ -1,20 +1,80 @@
--"""Baseline text handling. Deliberately naive.
+@@ -1,16 +1,80 @@
+-"""Text handling for catalog fields and shopper queries."""
 +"""Text normalization shared by indexing, ranking and suggestion.
- 
--Known gaps the evolution must close: stopwords stay in the stream,
--plurals do not match singulars, and synonyms are unknown.
++
 +One normalization path for documents and queries is the contract that
 +keeps the modules consistent with each other.
- """
++"""
  
  import re
  

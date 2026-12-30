@@ -1,4 +1,4 @@
-"""Baseline recommender. Global popularity for everyone."""
+"""Personalized recommendation over the catalog."""
 
 
 def recommend(index, profile=None, limit=10, filters=None, seed_item_id=None):

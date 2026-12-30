@@ -1,16 +1,125 @@
 services:
-  solve:
-    build:
-      context: .
-      dockerfile: Dockerfile
-    working_dir: /workspace
+  db:
+    image: postgres:16.4-alpine
     environment:
+      POSTGRES_DB: reco
+      POSTGRES_USER: reco
+      POSTGRES_PASSWORD: reco_local_pw
+    volumes:
+      - ./db/init:/docker-entrypoint-initdb.d:ro
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U reco -d reco"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+    networks:
+      - internal
+  cache:
+    image: redis:7.2-alpine
+    command: ["redis-server", "--appendonly", "no"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+    networks:
+      - internal
+  api:
+    build: .
+    environment:
+      PGHOST: db
+      PGPORT: "5432"
+      PGDATABASE: reco
+      PGUSER: reco
+      PGPASSWORD: reco_local_pw
+      REDIS_HOST: cache
+      REDIS_PORT: "6379"
+      API_HOST: 0.0.0.0
+      API_PORT: "8080"
+      REQUIRE_LIVE_INFRA: "1"
+      FIXTURES_DIR: /workspace/fixtures
       PYTHONPATH: /workspace
       PYTHONDONTWRITEBYTECODE: "1"
-    command: ["python3", "-m", "app.reco.cli", "--query", "waterproof trail"]
-    read_only: true
-    tmpfs:
-      - /tmp
-    network_mode: none
-    cpus: 2
-    mem_limit: 4g
+    volumes:
+      - ./app:/workspace/app:ro
+    depends_on:
+      db:
+        condition: service_healthy
+      cache:
+        condition: service_healthy
+    expose:
+      - "8080"
+    healthcheck:
+      test: ["CMD", "python3", "-B", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/health', timeout=3).read()"]
+      interval: 3s
+      timeout: 5s
+      retries: 30
+      start_period: 5s
+    networks:
+      - internal
+  solve:
+    build: .
+    environment:
+      PGHOST: db
+      PGPORT: "5432"
+      PGDATABASE: reco
+      PGUSER: reco
+      PGPASSWORD: reco_local_pw
+      REDIS_HOST: cache
+      REDIS_PORT: "6379"
+      API_PORT: "8080"
+      REQUIRE_LIVE_INFRA: "1"
+      FIXTURES_DIR: /workspace/fixtures
+      PYTHONPATH: /workspace
+      PYTHONDONTWRITEBYTECODE: "1"
+    volumes:
+      - ./app:/workspace/app
+    depends_on:
+      db:
+        condition: service_healthy
+      cache:
+        condition: service_healthy
+    command: ["sleep", "infinity"]
+    networks:
+      - internal
+  verify:
+    build: .
+    environment:
+      PGHOST: db
+      PGPORT: "5432"
+      PGDATABASE: reco
+      PGUSER: reco
+      PGPASSWORD: reco_local_pw
+      REDIS_HOST: cache
+      REDIS_PORT: "6379"
+      API_BASE_URL: http://api:8080
+      API_PORT: "8080"
+      REQUIRE_LIVE_INFRA: "1"
+      FIXTURES_DIR: /workspace/fixtures
+      PYTHONPATH: /workspace
+      PYTHONDONTWRITEBYTECODE: "1"
+    volumes:
+      - ./app:/workspace/app:ro
+      - ./tests:/workspace/tests:ro
+      - ./fixtures:/workspace/fixtures:ro
+      - ./Dockerfile:/workspace/Dockerfile:ro
+      - ./docker-compose.yml:/workspace/docker-compose.yml:ro
+      - ./requirements.lock:/workspace/requirements.lock:ro
+    working_dir: /workspace
+    depends_on:
+      db:
+        condition: service_healthy
+      cache:
+        condition: service_healthy
+      api:
+        condition: service_healthy
+    command: ["python3", "-B", "-m", "unittest", "discover", "-s", "tests", "-v"]
+    networks:
+      - internal
+networks:
+  internal:
+    driver: bridge
+    internal: true
+volumes:
+  db-data:

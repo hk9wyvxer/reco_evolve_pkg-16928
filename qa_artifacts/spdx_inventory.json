@@ -1,34 +1,105 @@
 {
   "components": [
     {
+      "kind": "original",
       "name": "reco_evolve_pkg source",
       "source": "original work",
       "spdx": "MIT"
     },
     {
+      "kind": "original",
       "name": "synthetic catalog",
       "source": "invented seed data",
       "spdx": "MIT"
     },
     {
+      "kind": "platform",
       "name": "Python 3.12 standard library",
       "source": "python.org distribution",
       "spdx": "PSF-2.0"
     },
     {
-      "name": "python:3.12-slim-bookworm",
+      "kind": "platform",
+      "name": "python:3.12-slim image",
       "source": "Docker official image",
       "spdx": "PSF-2.0"
+    },
+    {
+      "kind": "platform",
+      "name": "postgres:16.4-alpine image",
+      "source": "Docker official image",
+      "spdx": "PostgreSQL"
+    },
+    {
+      "kind": "platform",
+      "name": "redis:7.2-alpine image",
+      "source": "Docker official image",
+      "spdx": "BSD-3-Clause"
+    },
+    {
+      "kind": "direct",
+      "name": "pg8000",
+      "source": "PostgreSQL driver pinned in requirements.lock",
+      "spdx": "BSD-3-Clause",
+      "version": "1.31.2"
+    },
+    {
+      "kind": "direct",
+      "name": "redis",
+      "source": "Redis client pinned in requirements.lock",
+      "spdx": "MIT",
+      "version": "5.2.1"
+    },
+    {
+      "kind": "transitive",
+      "name": "python-dateutil",
+      "source": "dependency of pg8000",
+      "spdx": "Apache-2.0 OR BSD-3-Clause",
+      "version": "2.9.0.post0"
+    },
+    {
+      "kind": "transitive",
+      "name": "scramp",
+      "source": "dependency of pg8000",
+      "spdx": "MIT-0",
+      "version": "1.4.5"
+    },
+    {
+      "kind": "transitive",
+      "name": "asn1crypto",
+      "source": "dependency of scramp",
+      "spdx": "MIT",
+      "version": "1.5.1"
+    },
+    {
+      "kind": "transitive",
+      "name": "six",
+      "source": "dependency of python-dateutil",
+      "spdx": "MIT",
+      "version": "1.16.0"
     }
   ],
   "copyleft_hits": [],
-  "requirements_entries": [],
+  "direct_dependencies": [
+    "pg8000",
+    "redis"
+  ],
+  "requirements_entries": [
+    "pg8000==1.31.2",
+    "redis==5.2.1",
+    "python-dateutil==2.9.0.post0",
+    "scramp==1.4.5",
+    "asn1crypto==1.5.1",
+    "six==1.16.0"
+  ],
   "stdlib_modules_imported": [
     "argparse",
     "ast",
     "collections",
     "dataclasses",
+    "datetime",
     "hashlib",
+    "http",
     "json",
     "math",
     "os",
@@ -38,8 +109,22 @@
     "subprocess",
     "sys",
     "tempfile",
-    "unittest"
+    "threading",
+    "time",
+    "unittest",
+    "urllib",
+    "uuid"
   ],
-  "third_party_packages": [],
+  "third_party_packages": [
+    "pg8000",
+    "redis"
+  ],
+  "transitive_dependencies": [
+    "python-dateutil",
+    "scramp",
+    "asn1crypto",
+    "six"
+  ],
+  "unknown_entries": [],
   "verdict": "clean"
 }

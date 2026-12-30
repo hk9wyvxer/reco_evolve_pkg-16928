@@ -1,21 +1,21 @@
 Baseline (nop) behavior suite
-exit_code=1 tests_ran=60 failures=33 errors=5 verdict=FAIL_AS_EXPECTED
+exit_code=1 tests_ran=80 failures=37 errors=5 verdict=FAIL_AS_EXPECTED
 note: durations and temporary paths are normalized for reproducibility
-...E..E...F..F.FEF.F.FFFFFFFFFFFFFF.F.F.F.F..FFF.EE.FFFFF.FF
+.E..E..........FF...FF...F..Fsssss.FEF.F.FFFFFFFFFFFFFF.F.F.F.F..FFF.EE.FFFFF.FF
 ======================================================================
-ERROR: test_personalization_is_not_a_fixed_list (test_anti_cheat.AntiCheatTests.test_personalization_is_not_a_fixed_list)
+ERROR: test_personalization_is_not_a_fixed_list (test_anti_cheat.AntiCheatBehaviorTests.test_personalization_is_not_a_fixed_list)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "<tree>/tests/test_anti_cheat.py", line 69, in test_personalization_is_not_a_fixed_list
+  File "<tree>/tests/test_anti_cheat.py", line 65, in test_personalization_is_not_a_fixed_list
     self.assertEqual(page_a.results[0].item_id, "a-item")
                      ~~~~~~~~~~~~~~^^^
 IndexError: tuple index out of range
 
 ======================================================================
-ERROR: test_scores_are_not_constant (test_anti_cheat.AntiCheatTests.test_scores_are_not_constant)
+ERROR: test_scores_are_not_constant (test_anti_cheat.AntiCheatBehaviorTests.test_scores_are_not_constant)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "<tree>/tests/test_anti_cheat.py", line 41, in test_scores_are_not_constant
+  File "<tree>/tests/test_anti_cheat.py", line 56, in test_scores_are_not_constant
     self.assertGreater(results[0].score, results[1].score)
                                          ~~~~~~~^^^
 IndexError: list index out of range
@@ -46,6 +46,49 @@ Traceback (most recent call last):
     self.assertEqual(ids(rank_search(index, "waterproof"))[0], "tagged")
                      ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^
 IndexError: list index out of range
+
+======================================================================
+FAIL: test_discover_empty_query_recommendation_mode (test_http_service.HttpServiceTests.test_discover_empty_query_recommendation_mode)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<tree>/tests/test_http_service.py", line 68, in test_discover_empty_query_recommendation_mode
+    self.assertEqual(payload["total"], 17)
+AssertionError: 0 != 17
+
+======================================================================
+FAIL: test_discover_typo_suggestion (test_http_service.HttpServiceTests.test_discover_typo_suggestion)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<tree>/tests/test_http_service.py", line 73, in test_discover_typo_suggestion
+    self.assertEqual(payload["suggestion"], "waterproof jacket")
+AssertionError: None != 'waterproof jacket'
+
+======================================================================
+FAIL: test_search_cache_second_hit (test_http_service.HttpServiceTests.test_search_cache_second_hit)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<tree>/tests/test_http_service.py", line 61, in test_search_cache_second_hit
+    self.assertEqual(found[:2], ["item-001", "item-018"])
+AssertionError: Lists differ: ['item-002', 'item-018'] != ['item-001', 'item-018']
+
+First differing element 0:
+'item-002'
+'item-001'
+
+- ['item-002', 'item-018']
+?          ^
+
++ ['item-001', 'item-018']
+?          ^
+
+
+======================================================================
+FAIL: test_search_synonym_over_http (test_http_service.HttpServiceTests.test_search_synonym_over_http)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<tree>/tests/test_http_service.py", line 54, in test_search_synonym_over_http
+    self.assertIn("item-003", found)
+AssertionError: 'item-003' not found in ['item-004']
 
 ======================================================================
 FAIL: test_mutation_sequence_matches_fresh_index (test_index_evolution.IndexEvolutionTests.test_mutation_sequence_matches_fresh_index)
@@ -405,6 +448,6 @@ Traceback (most recent call last):
 AssertionError: 'run' not found in ['running', 'shoes']
 
 ----------------------------------------------------------------------
-Ran 60 tests in <duration>
+Ran 80 tests in <duration>
 
-FAILED (failures=33, errors=5)
+FAILED (failures=37, errors=5, skipped=5)

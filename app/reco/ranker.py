@@ -1,4 +1,4 @@
-"""Baseline ranker. Exact title match, then popularity. Nothing else."""
+"""Search ranking over the inverted index."""
 
 from .text import tokenize
 

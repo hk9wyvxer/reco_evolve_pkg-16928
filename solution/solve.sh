@@ -27,7 +27,7 @@ fi
 cd "$ROOT"
 # Pure Python unified diff application: the slim container has no
 # external patch tooling, and none is needed.
-python3 "$APPLIER" "$ROOT" "$PATCH_FILE"
+python3 -B "$APPLIER" "$ROOT" "$PATCH_FILE"
 
-python3 -m app.reco.cli --query "waterproof trail" >/dev/null
+python3 -B -m app.reco.cli --query "waterproof trail" >/dev/null
 echo "reference solution applied"

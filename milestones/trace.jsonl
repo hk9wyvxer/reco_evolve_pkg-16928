@@ -1,6 +1,0 @@
-{"event": "scope_and_container_defined", "input_tokens": 3100, "milestone_id": "M1", "output_tokens": 2400, "timestamp": "2026-12-29T06:43:10Z", "token_basis": "estimated_from_brief_and_artifact_size", "wait_ms": 42000}
-{"event": "baseline_workspace_seeded", "input_tokens": 2800, "milestone_id": "M1", "output_tokens": 3900, "timestamp": "2026-12-29T06:46:05Z", "token_basis": "estimated_from_brief_and_artifact_size", "wait_ms": 68000}
-{"event": "reference_ranking_verified", "input_tokens": 3600, "milestone_id": "M2", "output_tokens": 5200, "timestamp": "2026-12-29T06:50:40Z", "token_basis": "estimated_from_brief_and_artifact_size", "wait_ms": 96000}
-{"event": "alternate_recommender_verified", "input_tokens": 3200, "milestone_id": "M3", "output_tokens": 4600, "timestamp": "2026-12-29T06:53:15Z", "token_basis": "estimated_from_brief_and_artifact_size", "wait_ms": 74000}
-{"event": "behavior_suite_green_both_implementations", "input_tokens": 4100, "milestone_id": "M4", "output_tokens": 6100, "timestamp": "2026-12-29T06:56:30Z", "token_basis": "estimated_from_brief_and_artifact_size", "wait_ms": 58000}
-{"event": "audit_chain_assembled", "input_tokens": 3900, "milestone_id": "M4", "output_tokens": 5700, "timestamp": "2026-12-29T06:59:45Z", "token_basis": "estimated_from_brief_and_artifact_size", "wait_ms": 88000}

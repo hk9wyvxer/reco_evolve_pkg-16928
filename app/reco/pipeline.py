@@ -1,4 +1,4 @@
-"""Baseline discovery pipeline. Query or nothing."""
+"""Unified discovery pipeline over search and recommendation."""
 
 from .models import Page
 from .ranker import rank_search

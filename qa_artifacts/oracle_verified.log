@@ -1,8 +1,8 @@
 Reference solution behavior suite
-exit_code=0 tests_ran=60 failures=0 errors=0 verdict=PASS
+exit_code=0 tests_ran=80 failures=0 errors=0 verdict=PASS
 note: durations and temporary paths are normalized for reproducibility
-............................................................
+.............................sssss..............................................
 ----------------------------------------------------------------------
-Ran 60 tests in <duration>
+Ran 80 tests in <duration>
 
-OK
+OK (skipped=5)

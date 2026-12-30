@@ -17,6 +17,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from milestone_replay import replay as replay_milestones  # noqa: E402
 from mutation_runner import apply_patch, copy_tree, run_mutations, run_suite  # noqa: E402
 from negative_controls import run_negative_controls  # noqa: E402
+from compliance_scan import scan as compliance_scan  # noqa: E402
 from spdx_scan import scan as spdx_scan  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -50,29 +51,13 @@ def suite_in_copy(tmp, name, patch_rel=None):
     return tree, run_suite(tree)
 
 
-def validate_model_trial():
-    path = QA / "model_trial_log.jsonl"
-    rows = [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines()
-            if line.strip()]
-    required = {"timestamp", "step", "action", "exit_code", "duration_ms",
-                "input_tokens", "output_tokens"}
-    ok = (
-        len(rows) >= 4
-        and all(required <= set(row) for row in rows)
-        and rows[0]["exit_code"] != 0
-        and any(row["exit_code"] == 0 and row["failing_tests"] == 0
-                and row["tests_ran"] > 0 for row in rows)
-    )
-    return {"records": len(rows), "ok": ok}
-
-
 def rebuild_checksums():
     # Pure Python manifest rebuild and re-verification. No external
     # tooling is invoked, so this runs unchanged in a bare
     # python:3.12-slim container with no network. The skip set mirrors
     # .gitignore so runtime artifacts never enter the manifest.
     manifest_rel = "qa_artifacts/checksums.sha256"
-    skip_dirs = {".git", "__pycache__", ".pytest_cache", ".venv"}
+    skip_dirs = {".git", "__pycache__", ".pytest_cache", ".venv", ".ruff_cache"}
     skip_suffixes = {".pyc", ".sqlite3"}
     rels = sorted(
         p.relative_to(ROOT).as_posix()
@@ -151,7 +136,7 @@ def main():
         mut_lines.append("%s status=%s failing_tests=%d file=%s" % (
             result["id"], result["status"], result["failing_tests"], result["file"]))
     (QA / "mutation.log").write_text("\n".join(mut_lines) + "\n", encoding="utf-8")
-    if mutation["mutants_total"] < 24 or mutation["kill_rate"] < mutation["threshold"]:
+    if mutation["mutants_total"] < 30 or mutation["kill_rate"] < mutation["threshold"]:
         failures.append("mutation kill rate below threshold")
 
     spdx = spdx_scan(ROOT)
@@ -167,9 +152,12 @@ def main():
     if spdx["verdict"] != "clean":
         failures.append("spdx scan is not clean")
 
-    trial = validate_model_trial()
-    if not trial["ok"]:
-        failures.append("model trial record is invalid")
+    compliance = compliance_scan(ROOT)
+    (QA / "compliance_report.json").write_text(
+        json.dumps(compliance, indent=2, sort_keys=True) + "\n",
+        encoding="utf-8")
+    if not compliance["ok"]:
+        failures.append("compliance scan fails")
 
     count, checksum_ok = rebuild_checksums()
     if not checksum_ok:
@@ -186,8 +174,8 @@ def main():
     print("milestones verdict=%s checks=%d" % (
         milestones["verdict"], len(milestones["checks"])))
     print("spdx verdict=%s" % spdx["verdict"])
-    print("model_trial records=%d ok=%s" % (trial["records"], trial["ok"]))
-    print("checksums files=%d sha256sum_ok=%s" % (count, checksum_ok))
+    print("compliance ok=%s files=%d" % (compliance["ok"], compliance["files_scanned"]))
+    print("checksums files=%d checksum_ok=%s" % (count, checksum_ok))
     if failures:
         print("VERIFY_FAIL " + "; ".join(failures))
         return 1

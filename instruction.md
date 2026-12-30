@@ -2,17 +2,48 @@
 
 ## Scope boundary
 
-Upgrade the baseline package under `app/reco/` so search, recommendation
-and unified discovery behave as one system. Work only inside `app/`.
-Do not read or depend on tests, solution patches, checkpoints or audit
-artifacts. Use only the Python standard library. Keep every public API
-signature that already exists in `app/reco/models.py` and
-`app/reco/__init__.py`.
+Upgrade the package under `app/reco/` so search, recommendation and
+unified discovery behave as one system. Work only inside `app/`. Do
+not read or depend on grading material outside `app/`. Keep every
+public API signature that already exists in `app/reco/models.py` and
+`app/reco/__init__.py`. The evolution described below changes ranking
+behavior, not the data model.
 
-The baseline is intentionally naive. It matches exact title words only,
-sorts by popularity, ignores profiles and filters, and returns nothing
-for an empty discovery query. Your job is the evolution described below,
-not a rewrite of the data model.
+## Runtime topology
+
+The service runs with real infrastructure. `requirements.lock` pins
+the Postgres driver pg8000 1.31.2 and the Redis client redis 5.2.1,
+plus their transitive dependencies, and the Dockerfile installs that
+lock file. Compose defines five services on one internal bridge
+network. The db service runs PostgreSQL 16.4 with the schema from
+`db/init/001_schema.sql`, holding items, item_tags, search_events
+and recommendation_events. The cache service runs Redis 7.2. The api
+service runs the HTTP entry point `app.reco.service` on port 8080.
+The solve service mounts only `app/` as writable workspace. The
+verify service waits for db, cache and api to report healthy, then
+runs the full test suite with live infrastructure required.
+
+At boot the api mirrors the 18 seed catalog items and their 72 tag
+rows into Postgres in one transaction and seeds Redis keys
+reco:seed, reco:catalog:count, reco:categories and reco:brands with
+a TTL. Search pages are cached in Redis under a key that includes a
+fingerprint of the core ranking source, so changed ranking code
+never serves a stale cached page.
+
+## HTTP contract
+
+The transport is a threaded HTTP server speaking JSON. GET /health
+reports component status, running a real SELECT 1 against Postgres
+and a real PING against Redis when those hosts are configured. GET
+/search, GET /recommend and GET /discover accept query, limit,
+offset, liked, disliked, history, categories, max_price_cents,
+locale, in_stock_only, exclude and seed_item_id parameters as
+applicable, and answer with presented results carrying item ids,
+scores and reason codes. GET /items/<id> returns one catalog row.
+POST /events accepts a kind, a unique marker, a query and an item
+id, writes a durable event row to Postgres, stores a marker key in
+Redis, and replays the same answer for a repeated marker instead of
+double counting.
 
 ## M1. Text normalization and incremental index
 
@@ -89,12 +120,15 @@ not a rewrite of the data model.
 
 ## Non goals
 
-No network calls, no third party packages, no real user data, no
-persisted state, no web server, and no changes to the seed catalog
-schema. Determinism is a feature: the same inputs must always produce
-the same ordering on any machine.
+No real user data, no external network calls beyond the compose
+network, no new third party packages beyond the pinned lock file,
+and no changes to the seed catalog schema. Determinism is a feature:
+the same inputs must always produce the same ordering on any
+machine.
 
 ## Running locally
 
-    python3 -m app.reco.cli --query "waterproof trail"
-    python3 -m unittest discover -s tests -v
+    python3 -B -m app.reco.cli --query "waterproof trail"
+    python3 -B -m unittest discover -s tests -v
+    docker compose up -d db cache api
+    docker compose run --rm verify

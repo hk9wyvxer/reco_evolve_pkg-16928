@@ -13,15 +13,11 @@
       "ok": true
     },
     {
-      "check": "trace_schema",
+      "check": "checkpoint_fields",
       "ok": true
     },
     {
-      "check": "trace_monotonic",
-      "ok": true
-    },
-    {
-      "check": "trace_covers_milestones",
+      "check": "verify_scripts_present",
       "ok": true
     },
     {
@@ -55,6 +51,6 @@
     "M3",
     "M4"
   ],
-  "trace_records": 6,
+  "trace_records": 0,
   "verdict": "pass"
 }
