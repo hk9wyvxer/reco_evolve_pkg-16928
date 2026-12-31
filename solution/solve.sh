@@ -14,9 +14,14 @@ else
   exit 1
 fi
 
-PATCH_FILE="$SCRIPT_DIR/reference.patch"
-if [ ! -f "$PATCH_FILE" ] && [ -f "$ROOT/solution/reference.patch" ]; then
-  PATCH_FILE="$ROOT/solution/reference.patch"
+PATCH_NAME="reference.patch"
+if [ "${ALT:-0}" = "1" ]; then
+  PATCH_NAME="alt_impl.patch"
+fi
+
+PATCH_FILE="$SCRIPT_DIR/$PATCH_NAME"
+if [ ! -f "$PATCH_FILE" ] && [ -f "$ROOT/solution/$PATCH_NAME" ]; then
+  PATCH_FILE="$ROOT/solution/$PATCH_NAME"
 fi
 
 APPLIER="$SCRIPT_DIR/apply_patch.py"
@@ -30,4 +35,4 @@ cd "$ROOT"
 python3 -B "$APPLIER" "$ROOT" "$PATCH_FILE"
 
 python3 -B -m app.reco.cli --query "waterproof trail" >/dev/null
-echo "reference solution applied"
+echo "$PATCH_NAME applied"
