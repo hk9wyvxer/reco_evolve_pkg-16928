@@ -12,11 +12,11 @@ This trial ran an independent external AI model (`gpt-6.3-astra` via OpenAI Code
 | 2 | blind_model_attempt_M2 | gpt-6.3-astra | 18146 / 1831 | 40.708 s | edited 2 file(s) |
 | 3 | blind_model_attempt_M3 | gpt-6.3-astra | 19955 / 68 | 5.126 s | edited 0 file(s) |
 | 4 | blind_model_attempt_M4 | gpt-6.3-astra | 20007 / 2360 | 50.622 s | edited 2 file(s) |
-| 5 | blind_model_live_grading | gpt-6.3-astra (cumulative clean-room diff) | 0 / 0 | 28.426 s | exit 1; Ran 80 tests in 1.619s | FAILED (failures=13, errors=3) |
+| 5 | blind_model_live_grading | gpt-6.3-astra (cumulative clean-room diff) | 0 / 0 | 30.625 s | exit 1; Ran 80 tests in 1.975s / FAILED (failures=13, errors=3) |
 
 ## Calibration Summary
 
 - Total API-metered tokens consumed: `77655` input tokens, `4313` output tokens.
 - Distinct files modified autonomously by the blind model: `4` (`app/reco/index.py, app/reco/ranker.py, app/reco/recommender.py, app/reco/text.py`).
 - Complete unified diff preserved in `checks/model_trial_diff.patch` (`16281` bytes), verified clean with `git apply --check`.
-- Final blind model live grading outcome: `exit 1` (`exit 1; Ran 80 tests in 1.619s | FAILED (failures=13, errors=3)`).
+- Final blind model live grading outcome: `exit 1` (`exit 1; Ran 80 tests in 1.975s | FAILED (failures=13, errors=3)`).

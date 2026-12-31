@@ -1,6 +1,6 @@
 # Live Docker Verification Proof (#16928 V3.0.0)
 
-- Static AST Reachability: {'pkg': 'reco', 'entries': ['catalog', 'cli', 'index', 'models', 'pipeline', 'ranker', 'recommender', 'service'], 'total_modules': 28, 'reachable_count': 28, 'orphans': []}
+- Static AST Reachability: {'pkg': 'reco', 'entries': ['catalog', 'cli', 'index', 'models', 'pipeline', 'ranker', 'recommender', 'seed_sync', 'service'], 'total_modules': 28, 'reachable_count': 28, 'orphans': []}
 - Exact Duplicate Code/SQL Files: 0
 - Compose Services: ['db', 'cache', 'api', 'solve', 'verify'] (valid=True, drivers_match=True)
 - Patch Divergence (`reference.patch` vs `alt_impl.patch`): SequenceMatcher = 0.232
@@ -10,7 +10,10 @@
 - runner: live_docker_compose
 - verify_rc: 1
 - tail:
-normalize (test_search_ranking.TokenizeTests.test_verb_forms_normalize)
+ils']
+
+======================================================================
+FAIL: test_verb_forms_normalize (test_search_ranking.TokenizeTests.test_verb_forms_normalize)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
   File "/workspace/tests/test_search_ranking.py", line 19, in test_verb_forms_normalize
@@ -18,7 +21,7 @@ Traceback (most recent call last):
 AssertionError: 'run' not found in ['running', 'shoes']
 
 ----------------------------------------------------------------------
-Ran 80 tests in 1.625s
+Ran 80 tests in 2.109s
 
 FAILED (failures=38, errors=5)
 
@@ -30,17 +33,18 @@ FAILED (failures=38, errors=5)
 91
 - live_redis_proof:
 7
-total_commands_processed:78
+total_commands_processed:82
 keyspace_hits:9
 keyspace_misses:2
 - tail:
-est_out_of_stock_excluded_by_default) ... ok
+_is_inclusive) ... ok
+test_out_of_stock_excluded_by_default (test_search_ranking.SearchFilterTests.test_out_of_stock_excluded_by_default) ... ok
 test_out_of_stock_included_when_filter_relaxed (test_search_ranking.SearchFilterTests.test_out_of_stock_included_when_filter_relaxed) ... ok
 test_stopwords_punctuation_and_plurals (test_search_ranking.TokenizeTests.test_stopwords_punctuation_and_plurals) ... ok
 test_verb_forms_normalize (test_search_ranking.TokenizeTests.test_verb_forms_normalize) ... ok
 
 ----------------------------------------------------------------------
-Ran 80 tests in 1.620s
+Ran 80 tests in 1.718s
 
 OK
 
@@ -48,12 +52,13 @@ OK
 - runner: live_docker_compose
 - verify_rc: 0
 - tail:
-est_out_of_stock_excluded_by_default) ... ok
+_is_inclusive) ... ok
+test_out_of_stock_excluded_by_default (test_search_ranking.SearchFilterTests.test_out_of_stock_excluded_by_default) ... ok
 test_out_of_stock_included_when_filter_relaxed (test_search_ranking.SearchFilterTests.test_out_of_stock_included_when_filter_relaxed) ... ok
 test_stopwords_punctuation_and_plurals (test_search_ranking.TokenizeTests.test_stopwords_punctuation_and_plurals) ... ok
 test_verb_forms_normalize (test_search_ranking.TokenizeTests.test_verb_forms_normalize) ... ok
 
 ----------------------------------------------------------------------
-Ran 80 tests in 1.624s
+Ran 80 tests in 1.651s
 
 OK
